@@ -60,7 +60,10 @@ else
     </p>
 
     <div class="d-flex flex-wrap justify-content-between gap-2">
-        <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-acento" asp-page="/FinalizarCompra">Finalizar compra</a>
+            <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+        </div>
         <form method="post" asp-page-handler="Vaciar">
             <button class="btn btn-link" type="submit">Vaciar carrito</button>
         </form>

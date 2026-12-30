@@ -1,0 +1,53 @@
+@page "/finalizar-compra"
+@model FinalizarCompraModel
+@{
+    ViewData["Title"] = "Finalizar compra";
+}
+
+<h1 class="mb-4">Finalizar compra</h1>
+
+<div class="row g-5">
+    <div class="col-md-6">
+        <h2 class="h4 mb-3">Tus datos</h2>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+            <input type="hidden" name="CentavosVistos" value="@Model.CentavosActuales" />
+
+            <div class="mb-3">
+                <label asp-for="Datos.Nombre" class="form-label"></label>
+                <input asp-for="Datos.Nombre" class="form-control" autocomplete="name" required />
+                <span asp-validation-for="Datos.Nombre" class="sin-stock"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Datos.Email" class="form-label"></label>
+                <input asp-for="Datos.Email" class="form-control" autocomplete="email" required />
+                <span asp-validation-for="Datos.Email" class="sin-stock"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Datos.Telefono" class="form-label"></label>
+                <input asp-for="Datos.Telefono" type="tel" class="form-control" autocomplete="tel" required />
+                <span asp-validation-for="Datos.Telefono" class="sin-stock"></span>
+            </div>
+
+            <button class="btn btn-acento btn-lg" type="submit">Pagar con Mercado Pago</button>
+        </form>
+    </div>
+
+    <div class="col-md-6">
+        <h2 class="h4 mb-3">Tu compra</h2>
+        <ul class="list-unstyled">
+            @foreach (var linea in Model.Detalle.Lineas)
+            {
+                <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+                    <span>@linea.Cantidad × @linea.Producto.Nombre</span>
+                    <span class="text-nowrap">@linea.Subtotal.ToString("C")</span>
+                </li>
+            }
+        </ul>
+        <p class="d-flex justify-content-between fs-4">
+            <span>Total</span>
+            <strong id="total">@Model.Detalle.Total.ToString("C")</strong>
+        </p>
+        <a asp-page="/Carrito">Modificar el carrito</a>
+    </div>
+</div>

@@ -1,7 +1,9 @@
 using EstacionDeco.Web.Carrito;
 using EstacionDeco.Web.Data;
+using EstacionDeco.Web.Pagos;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +22,21 @@ builder.Services.AddDbContext<TiendaContext>(opciones =>
 // Carrito: se crea uno por cada pedido del navegador ("Scoped").
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CarritoService>();
+
+// Pagos: las claves llegan desde user-secrets, en la sección "MercadoPago".
+builder.Services.Configure<MercadoPagoOpciones>(builder.Configuration.GetSection("MercadoPago"));
+builder.Services.PostConfigure<MercadoPagoOpciones>(opciones =>
+{
+    // Al ejecutar con un túnel de desarrollo, Visual Studio informa la dirección pública acá.
+    if (string.IsNullOrWhiteSpace(opciones.UrlPublica))
+        opciones.UrlPublica = builder.Configuration["VS_TUNNEL_URL"];
+});
+builder.Services.AddHttpClient<MercadoPagoClient>((servicios, http) =>
+{
+    http.BaseAddress = new Uri(servicios.GetRequiredService<IOptions<MercadoPagoOpciones>>().Value.BaseUrl);
+    http.Timeout = TimeSpan.FromSeconds(15);
+});
+builder.Services.AddScoped<PedidoService>();
 
 var app = builder.Build();
 
@@ -53,5 +70,6 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+app.MapWebhookMercadoPago();
 
 app.Run();

@@ -1,0 +1,50 @@
+@page "/pedido/{codigo}"
+@model PedidoModel
+@{
+    var pedido = Model.Pedido;
+    ViewData["Title"] = $"Pedido {pedido.Id}";
+
+    var (titulo, texto) = pedido.Estado switch
+    {
+        EstadoPedido.Pagado => ("¡Gracias por tu compra!", "Recibimos tu pago. Te vamos a contactar para coordinar la entrega."),
+        EstadoPedido.Rechazado => ("El pago no se pudo completar", "Tu carrito sigue guardado: podés volver a intentarlo con otro medio de pago."),
+        EstadoPedido.Cancelado => ("Este pedido se canceló", "No se registró ningún pago."),
+        EstadoPedido.Reembolsado => ("Este pedido se reembolsó", "Mercado Pago te devuelve el dinero por el mismo medio de pago."),
+        EstadoPedido.EnDisputa => ("Este pago está en revisión", "Mercado Pago está analizando el reclamo."),
+        _ when Model.EsperandoAcreditacion => ("Estamos esperando tu pago", "Cuando Mercado Pago lo confirme, lo vas a ver en esta página."),
+        _ => ("Tu pedido está pendiente de pago", "Todavía no recibimos la confirmación de Mercado Pago.")
+    };
+}
+
+<h1>@titulo</h1>
+<p class="lead">@texto</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @if (pedido.Estado == EstadoPedido.Pendiente)
+    {
+        if (!Model.EsperandoAcreditacion && pedido.CheckoutUrl is not null)
+        {
+            <a class="btn btn-acento" href="@pedido.CheckoutUrl">Ir a pagar</a>
+        }
+        <a class="btn btn-outline-secondary" asp-page="/Pedido" asp-route-codigo="@pedido.Codigo">Actualizar estado</a>
+    }
+    else if (pedido.Estado is EstadoPedido.Rechazado or EstadoPedido.Cancelado)
+    {
+        <a class="btn btn-acento" asp-page="/Carrito">Volver al carrito</a>
+    }
+</div>
+
+<h2 class="h4">Pedido n.º @pedido.Id</h2>
+<ul class="list-unstyled">
+    @foreach (var item in pedido.Items)
+    {
+        <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+            <span>@item.Cantidad × @item.Nombre</span>
+            <span class="text-nowrap">@item.Subtotal.ToString("C")</span>
+        </li>
+    }
+</ul>
+<p class="d-flex justify-content-between fs-4">
+    <span>Total</span>
+    <strong id="total">@pedido.Total.ToString("C")</strong>
+</p>

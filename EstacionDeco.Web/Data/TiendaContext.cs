@@ -1,5 +1,6 @@
 using EstacionDeco.Web.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace EstacionDeco.Web.Data;
 
@@ -8,6 +9,16 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : DbContext(
 {
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Producto> Productos => Set<Producto>();
+    public DbSet<Pedido> Pedidos => Set<Pedido>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
+    {
+        // Todos los decimal de la tienda son dinero y se guardan en centavos.
+        configuracion.Properties<decimal>().HaveConversion<PesosACentavos>();
+
+        // El estado se guarda como texto ("Pagado"), más fácil de leer que un número.
+        configuracion.Properties<EstadoPedido>().HaveConversion<string>().HaveMaxLength(20);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -15,12 +26,9 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : DbContext(
         modelBuilder.Entity<Categoria>().HasIndex(c => c.Slug).IsUnique();
         modelBuilder.Entity<Producto>().HasIndex(p => p.Slug).IsUnique();
 
-        // SQLite no tiene un tipo decimal propio: $ 12.500,50 se guarda como 1250050.
-        modelBuilder.Entity<Producto>()
-            .Property(p => p.Precio)
-            .HasConversion(
-                pesos => (long)Math.Round(pesos * 100m),
-                centavos => centavos / 100m);
+        // Un código por pedido, y una orden de Mercado Pago no puede pagar dos pedidos.
+        modelBuilder.Entity<Pedido>().HasIndex(p => p.Codigo).IsUnique();
+        modelBuilder.Entity<Pedido>().HasIndex(p => p.OrdenMercadoPagoId).IsUnique();
 
         // No permite borrar una categoría que todavía tiene productos.
         modelBuilder.Entity<Producto>()
@@ -28,5 +36,17 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : DbContext(
             .WithMany(c => c.Productos)
             .HasForeignKey(p => p.CategoriaId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Ni borrar un producto que figura en un pedido.
+        modelBuilder.Entity<PedidoItem>()
+            .HasOne(i => i.Producto)
+            .WithMany()
+            .HasForeignKey(i => i.ProductoId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+// SQLite no tiene un tipo decimal propio: $ 12.500,50 se guarda como 1250050.
+public class PesosACentavos() : ValueConverter<decimal, long>(
+    pesos => (long)Math.Round(pesos * 100m),
+    centavos => centavos / 100m);
