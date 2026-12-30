@@ -115,3 +115,19 @@ h1, .navbar-brand {
   border-color: var(--acento);
   color: #fff;
 }
+
+/* ---------- Panel ---------- */
+.formulario {
+  max-width: 36rem;
+}
+
+.fila-panel {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+
+.vista-previa {
+  max-width: 12rem;
+}

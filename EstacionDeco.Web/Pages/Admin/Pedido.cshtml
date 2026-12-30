@@ -1,0 +1,87 @@
+@page "/admin/pedido/{id:int}"
+@model PedidoModel
+@{
+    var pedido = Model.Pedido;
+    ViewData["Title"] = $"Pedido {pedido.Id}";
+}
+
+<p><a asp-page="/Admin/Pedidos">Volver a pedidos</a></p>
+<h1>Pedido @pedido.Id</h1>
+<p><partial name="_EstadoPedido" model="pedido" /></p>
+
+@if (pedido.Revision is not null)
+{
+    <div class="alert @(pedido.RevisionResuelta ? "alert-light border" : "alert-warning")">
+        <p class="mb-2"><strong>@(pedido.RevisionResuelta ? "Revisado:" : "Para revisar:")</strong> @pedido.Revision</p>
+        @if (!pedido.RevisionResuelta)
+        {
+            <form method="post" asp-page-handler="Revisado">
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Marcar como resuelto</button>
+            </form>
+        }
+    </div>
+}
+
+<div class="row g-5">
+    <div class="col-md-7">
+        <h2 class="h4">Productos</h2>
+        <ul class="list-unstyled">
+            @foreach (var item in pedido.Items)
+            {
+                <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+                    <span>@item.Cantidad × @item.Nombre</span>
+                    <span class="text-nowrap">@item.Subtotal.ToString("C")</span>
+                </li>
+            }
+        </ul>
+        <p class="d-flex justify-content-between fs-4"><span>Total</span><strong>@pedido.Total.ToString("C")</strong></p>
+
+        <h2 class="h4 mt-5">Nota interna</h2>
+        <form method="post" asp-page-handler="Nota">
+            <textarea class="form-control mb-2" name="nota" rows="3" maxlength="1000"
+                      aria-label="Nota interna">@pedido.NotaInterna</textarea>
+            <button class="btn btn-outline-secondary" type="submit">Guardar nota</button>
+        </form>
+    </div>
+
+    <div class="col-md-5">
+        <h2 class="h4">Contacto</h2>
+        <p class="text-break">
+            @pedido.Nombre<br />
+            <a href="mailto:@pedido.Email">@pedido.Email</a><br />
+            <a href="tel:@pedido.Telefono">@pedido.Telefono</a>
+        </p>
+
+        <h2 class="h4 mt-4">Entrega</h2>
+        @if (pedido.EntregadoUtc is { } entregado)
+        {
+            <p>Entregado el @Hora.Argentina(entregado).</p>
+            <form method="post" asp-page-handler="Entrega">
+                <button class="btn btn-sm btn-outline-secondary" name="entregado" value="false">Marcar como no entregado</button>
+            </form>
+        }
+        else if (pedido.Estado == EstadoPedido.Pagado)
+        {
+            <form method="post" asp-page-handler="Entrega">
+                <button class="btn btn-acento" name="entregado" value="true">Marcar como entregado</button>
+            </form>
+        }
+        else
+        {
+            <p>Se habilita cuando el pago está confirmado.</p>
+        }
+
+        <h2 class="h4 mt-4">Pago</h2>
+        <p class="text-break">
+            Creado el @Hora.Argentina(pedido.CreadoUtc)<br />
+            @if (pedido.PagadoUtc is { } pagado)
+            {
+                <text>Pagado el @Hora.Argentina(pagado)<br /></text>
+            }
+            Orden de Mercado Pago: @(pedido.OrdenMercadoPagoId ?? "sin orden")
+        </p>
+        <form method="post" asp-page-handler="Consultar">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Consultar a Mercado Pago</button>
+        </form>
+    </div>
+</div>

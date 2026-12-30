@@ -1,0 +1,47 @@
+@page "/admin/pedidos"
+@model PedidosModel
+@{
+    ViewData["Title"] = "Pedidos";
+}
+
+<h1 class="mb-3">Pedidos</h1>
+
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar pedidos">
+    @foreach (var (valor, texto) in PedidosModel.Filtros)
+    {
+        <a class="filtro" asp-page="/Admin/Pedidos" asp-route-filtro="@valor"
+           aria-current="@(valor == Model.Filtro ? "page" : null)">@texto</a>
+    }
+</nav>
+
+@if (Model.Pedidos.Count == 0)
+{
+    <p>No hay pedidos para mostrar.</p>
+}
+
+<ul class="list-unstyled">
+    @foreach (var pedido in Model.Pedidos)
+    {
+        <li class="d-flex flex-wrap justify-content-between gap-2 border-bottom py-3">
+            <div>
+                <a asp-page="/Admin/Pedido" asp-route-id="@pedido.Id">Pedido @pedido.Id · @pedido.Nombre</a>
+                <div class="text-secondary">
+                    @Hora.Argentina(pedido.CreadoUtc) · @pedido.Items.Sum(i => i.Cantidad) @(pedido.Items.Sum(i => i.Cantidad) == 1 ? "unidad" : "unidades")
+                </div>
+                <partial name="_EstadoPedido" model="pedido" />
+            </div>
+            <strong>@pedido.Total.ToString("C")</strong>
+        </li>
+    }
+</ul>
+
+<nav class="d-flex justify-content-between" aria-label="Páginas">
+    @if (Model.Pagina > 1)
+    {
+        <a asp-page="/Admin/Pedidos" asp-route-filtro="@Model.Filtro" asp-route-pagina="@(Model.Pagina - 1)">Más nuevos</a>
+    }
+    @if (Model.HayMas)
+    {
+        <a class="ms-auto" asp-page="/Admin/Pedidos" asp-route-filtro="@Model.Filtro" asp-route-pagina="@(Model.Pagina + 1)">Más antiguos</a>
+    }
+</nav>

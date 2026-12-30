@@ -49,6 +49,15 @@ public class Pedido
     [MaxLength(500)]
     public string? Revision { get; set; }
 
+    // La persona a cargo ya se ocupó de lo que dice Revision.
+    public bool RevisionResuelta { get; set; }
+
+    public DateTime? EntregadoUtc { get; set; }
+
+    // Solo se ve en el panel.
+    [MaxLength(1000)]
+    public string? NotaInterna { get; set; }
+
     public List<PedidoItem> Items { get; set; } = [];
 }
 

@@ -1,0 +1,49 @@
+@page "/admin/productos"
+@model ProductosModel
+@{
+    ViewData["Title"] = "Productos";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Productos</h1>
+    <a class="btn btn-acento" asp-page="/Admin/Producto" asp-route-id="">Agregar producto</a>
+</div>
+
+@foreach (var categoria in Model.Categorias)
+{
+    <h2 class="h5 mt-4">@categoria.Nombre</h2>
+    if (categoria.Productos.Count == 0)
+    {
+        <p class="text-secondary">Sin productos.</p>
+    }
+    <ul class="list-unstyled">
+        @foreach (var producto in categoria.Productos)
+        {
+            <li class="fila-panel border-bottom py-2">
+                <img src="@producto.ImagenUrl" class="foto rounded" alt="" />
+                <div>
+                    <a asp-page="/Admin/Producto" asp-route-id="@producto.Id">@producto.Nombre</a>
+                    @if (!producto.Activo)
+                    {
+                        <span class="badge text-bg-secondary">Oculto</span>
+                    }
+                    @if (producto.Destacado)
+                    {
+                        <span class="badge text-bg-light border">Destacado</span>
+                    }
+                    <div>
+                        @producto.Precio.ToString("C") ·
+                        @if (producto.HayStock)
+                        {
+                            <span>Stock: @producto.Stock</span>
+                        }
+                        else
+                        {
+                            <span class="sin-stock">Sin stock</span>
+                        }
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,21 @@
+@page "/admin"
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<h1 class="mb-4">Para hacer</h1>
+
+<ul class="list-unstyled fs-5">
+    <li class="border-bottom py-3">
+        <a asp-page="/Admin/Pedidos" asp-route-filtro="entregar">Pedidos pagados para entregar: @Model.ParaEntregar</a>
+    </li>
+    <li class="border-bottom py-3">
+        <a asp-page="/Admin/Pedidos" asp-route-filtro="revisar">Pedidos para revisar: @Model.ParaRevisar</a>
+    </li>
+    <li class="border-bottom py-3">
+        <a asp-page="/Admin/Productos">Productos visibles sin stock: @Model.SinStock</a>
+    </li>
+</ul>
+
+<a class="btn btn-acento mt-3" asp-page="/Admin/Producto" asp-route-id="">Agregar producto</a>

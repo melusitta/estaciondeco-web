@@ -1,11 +1,14 @@
 using EstacionDeco.Web.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace EstacionDeco.Web.Data;
 
 // Representa la conexión con la base. Cada DbSet es una tabla.
-public class TiendaContext(DbContextOptions<TiendaContext> options) : DbContext(options)
+// IdentityUserContext agrega las tablas de las cuentas que entran al panel.
+public class TiendaContext(DbContextOptions<TiendaContext> options) : IdentityUserContext<IdentityUser>(options)
 {
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Producto> Productos => Set<Producto>();
@@ -22,6 +25,8 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : DbContext(
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder); // tablas de Identity
+
         // Índices únicos: la base rechaza dos registros con la misma URL.
         modelBuilder.Entity<Categoria>().HasIndex(c => c.Slug).IsUnique();
         modelBuilder.Entity<Producto>().HasIndex(p => p.Slug).IsUnique();

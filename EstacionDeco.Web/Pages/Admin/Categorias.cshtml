@@ -1,0 +1,38 @@
+@page "/admin/categorias"
+@model CategoriasModel
+@{
+    ViewData["Title"] = "Categorías";
+}
+
+<div class="formulario">
+    <h1>Categorías</h1>
+    <p>Aparecen en este orden en el menú de la tienda.</p>
+
+    <ul class="list-unstyled mb-5">
+        @for (var i = 0; i < Model.Categorias.Count; i++)
+        {
+            var categoria = Model.Categorias[i];
+            <li class="d-flex flex-wrap gap-2 border-bottom py-3">
+                <form method="post" asp-page-handler="Guardar" class="d-flex flex-grow-1 gap-2">
+                    <input type="hidden" name="id" value="@categoria.Id" />
+                    <input class="form-control" name="nombre" value="@categoria.Nombre" maxlength="60" required
+                           aria-label="Nombre de la categoría @categoria.Nombre" />
+                    <button class="btn btn-outline-secondary" type="submit">Renombrar</button>
+                </form>
+                <form method="post" asp-page-handler="Mover" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@categoria.Id" />
+                    <button class="btn btn-outline-secondary" name="subir" value="true" disabled="@(i == 0)"
+                            aria-label="Subir @categoria.Nombre">↑</button>
+                    <button class="btn btn-outline-secondary" name="subir" value="false" disabled="@(i == Model.Categorias.Count - 1)"
+                            aria-label="Bajar @categoria.Nombre">↓</button>
+                </form>
+            </li>
+        }
+    </ul>
+
+    <h2 class="h4">Agregar categoría</h2>
+    <form method="post" asp-page-handler="Guardar" class="d-flex gap-2">
+        <input class="form-control" name="nombre" maxlength="60" required aria-label="Nombre de la categoría nueva" />
+        <button class="btn btn-acento" type="submit">Agregar</button>
+    </form>
+</div>

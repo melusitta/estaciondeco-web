@@ -1,0 +1,30 @@
+@page "/admin/clave"
+@model ClaveModel
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+
+<div class="formulario">
+    <h1 class="mb-4">Cambiar contraseña</h1>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="Actual">Contraseña actual</label>
+            <input class="form-control" asp-for="Actual" type="password" autocomplete="current-password" required />
+            <span asp-validation-for="Actual" class="sin-stock"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="Nueva">Contraseña nueva</label>
+            <input class="form-control" asp-for="Nueva" type="password" autocomplete="new-password"
+                   minlength="@CuentaAdmin.LargoMinimo" aria-describedby="ayuda-clave" required />
+            <div class="form-text" id="ayuda-clave">Al menos @CuentaAdmin.LargoMinimo caracteres.</div>
+            <span asp-validation-for="Nueva" class="sin-stock"></span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" asp-for="Repetida">Repetir contraseña nueva</label>
+            <input class="form-control" asp-for="Repetida" type="password" autocomplete="new-password" required />
+            <span asp-validation-for="Repetida" class="sin-stock"></span>
+        </div>
+        <button class="btn btn-acento" type="submit">Cambiar contraseña</button>
+    </form>
+</div>

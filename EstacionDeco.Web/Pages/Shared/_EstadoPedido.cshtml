@@ -1,0 +1,21 @@
+@model Pedido
+@{
+    var (texto, clase) = Model.Estado switch
+    {
+        EstadoPedido.Pagado => ("Pagado", "text-bg-success"),
+        EstadoPedido.Pendiente => ("Pendiente de pago", "text-bg-light border"),
+        EstadoPedido.Rechazado => ("Pago rechazado", "text-bg-secondary"),
+        EstadoPedido.Cancelado => ("Cancelado", "text-bg-secondary"),
+        EstadoPedido.Reembolsado => ("Reembolsado", "text-bg-secondary"),
+        _ => ("En disputa", "text-bg-danger")
+    };
+}
+<span class="badge @clase">@texto</span>
+@if (Model.EntregadoUtc is not null)
+{
+    <span class="badge text-bg-light border">Entregado</span>
+}
+@if (Model.Revision is not null && !Model.RevisionResuelta)
+{
+    <span class="badge text-bg-warning">Revisar</span>
+}

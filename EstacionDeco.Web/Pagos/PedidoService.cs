@@ -147,6 +147,7 @@ public class PedidoService(TiendaContext db, MercadoPagoClient mercadoPago, ILog
         logger.LogWarning("Revisar el pedido {Id}: {Motivo}", pedido.Id, motivo);
         var texto = $"{pedido.Revision} {motivo}".Trim();
         pedido.Revision = texto.Length > 500 ? texto[..500] : texto;
+        pedido.RevisionResuelta = false; // hay un motivo nuevo
     }
 
     private static decimal? Monto(string? texto) =>
