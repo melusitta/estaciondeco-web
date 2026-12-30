@@ -10,7 +10,8 @@ namespace EstacionDeco.Web.Pagos;
 public class PedidoService(TiendaContext db, MercadoPagoClient mercadoPago, ILogger<PedidoService> logger)
 {
     // Guarda el pedido como Pendiente y pide a Mercado Pago el enlace para pagarlo.
-    public async Task<Pedido> CrearAsync(DetalleCarrito carrito, string nombre, string email, string telefono)
+    public async Task<Pedido> CrearAsync(
+        DetalleCarrito carrito, string nombre, string email, string telefono, PuntoRetiro retiro)
     {
         var pedido = new Pedido
         {
@@ -19,6 +20,9 @@ public class PedidoService(TiendaContext db, MercadoPagoClient mercadoPago, ILog
             Nombre = nombre,
             Email = email,
             Telefono = telefono,
+            RetiroNombre = retiro.Nombre,
+            RetiroDireccion = retiro.Direccion,
+            RetiroHorario = retiro.Horario,
             Total = carrito.Total,
             Items = carrito.Lineas.Select(l => new PedidoItem
             {

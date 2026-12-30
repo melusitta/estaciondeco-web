@@ -1,12 +1,16 @@
 using System.ComponentModel.DataAnnotations;
 using EstacionDeco.Web.Carrito;
+using EstacionDeco.Web.Data;
+using EstacionDeco.Web.Models;
 using EstacionDeco.Web.Pagos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace EstacionDeco.Web.Pages;
 
 public class FinalizarCompraModel(
+    TiendaContext db,
     CarritoService carrito,
     PedidoService pedidos,
     MercadoPagoClient mercadoPago,
@@ -32,10 +36,14 @@ public class FinalizarCompraModel(
     }
 
     public DetalleCarrito Detalle { get; private set; } = null!;
+    public List<PuntoRetiro> Retiros { get; private set; } = [];
 
     // [BindProperty] completa estos datos con lo que llega del formulario.
     [BindProperty]
     public DatosComprador Datos { get; set; } = new();
+
+    [BindProperty]
+    public int? RetiroId { get; set; }
 
     // El total que el comprador tenía en pantalla. No se usa para cobrar:
     // solo para avisarle si cambió un precio mientras completaba sus datos.
@@ -46,14 +54,26 @@ public class FinalizarCompraModel(
 
     public async Task<IActionResult> OnGetAsync()
     {
-        Detalle = await carrito.ObtenerAsync();
-        return HayQueRevisarCarrito() ? VolverAlCarrito() : Page();
+        await CargarAsync();
+        if (HayQueRevisarCarrito()) return VolverAlCarrito();
+
+        if (Retiros.Count == 1) RetiroId = Retiros[0].Id; // no hay nada que elegir
+        return Page();
     }
 
     public async Task<IActionResult> OnPostAsync()
     {
-        Detalle = await carrito.ObtenerAsync();
+        await CargarAsync();
         if (HayQueRevisarCarrito()) return VolverAlCarrito();
+
+        // Se busca entre los visibles: un id inventado o de un lugar oculto no sirve.
+        var retiro = Retiros.FirstOrDefault(r => r.Id == RetiroId);
+        if (retiro is null)
+        {
+            ModelState.AddModelError(nameof(RetiroId), RetiroId is null
+                ? "Elegí dónde retirar."
+                : "Ese lugar ya no está disponible. Elegí otro.");
+        }
 
         if (CentavosVistos != CentavosActuales)
         {
@@ -64,12 +84,12 @@ public class FinalizarCompraModel(
             logger.LogError("Falta MercadoPago:AccessToken en user-secrets.");
             ModelState.AddModelError("", "Los pagos no están disponibles en este momento.");
         }
-        if (!ModelState.IsValid) return Mostrar();
+        if (!ModelState.IsValid || retiro is null) return Mostrar();
 
         try
         {
             var pedido = await pedidos.CrearAsync(
-                Detalle, Datos.Nombre.Trim(), Datos.Email.Trim(), Datos.Telefono.Trim());
+                Detalle, Datos.Nombre.Trim(), Datos.Email.Trim(), Datos.Telefono.Trim(), retiro);
 
             // Recuerda qué pedido salió de este carrito, para vaciarlo cuando se confirme el pago.
             Response.Cookies.Append(PedidoModel.CookiePedido, pedido.Codigo, new CookieOptions
@@ -89,6 +109,12 @@ public class FinalizarCompraModel(
             ModelState.AddModelError("", "No pudimos conectar con Mercado Pago. No se te cobró nada: probá de nuevo en unos minutos.");
             return Mostrar();
         }
+    }
+
+    private async Task CargarAsync()
+    {
+        Detalle = await carrito.ObtenerAsync();
+        Retiros = await db.PuntosRetiro.AsNoTracking().Where(p => p.Activo).OrderBy(p => p.Id).ToListAsync();
     }
 
     private bool HayQueRevisarCarrito() => Detalle.Lineas.Count == 0 || Detalle.Avisos.Count > 0;

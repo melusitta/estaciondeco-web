@@ -81,6 +81,16 @@ h1, .navbar-brand {
   --bs-btn-hover-color: #7a3a25;
 }
 
+/* El borde de Bootstrap casi no se distingue sobre este fondo. */
+.form-check-input {
+  border-color: #8a786c;
+}
+
+.form-check-input:checked {
+  background-color: var(--acento);
+  border-color: var(--acento);
+}
+
 /* Foto, datos y subtotal. En el celular el subtotal baja a otra fila. */
 .linea-carrito {
   display: grid;

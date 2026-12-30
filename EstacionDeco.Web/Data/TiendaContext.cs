@@ -13,6 +13,7 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : IdentityUs
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<Pedido> Pedidos => Set<Pedido>();
+    public DbSet<PuntoRetiro> PuntosRetiro => Set<PuntoRetiro>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
     {

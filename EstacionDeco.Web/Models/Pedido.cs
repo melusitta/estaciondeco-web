@@ -52,6 +52,20 @@ public class Pedido
     // La persona a cargo ya se ocupó de lo que dice Revision.
     public bool RevisionResuelta { get; set; }
 
+    // Copia del lugar elegido: si después cambia en el panel, este pedido no se modifica.
+    // Los pedidos anteriores a los retiros no lo tienen.
+    [MaxLength(80)]
+    public string? RetiroNombre { get; set; }
+
+    [MaxLength(200)]
+    public string? RetiroDireccion { get; set; }
+
+    [MaxLength(200)]
+    public string? RetiroHorario { get; set; }
+
+    // Está preparado y esperando que lo retiren.
+    public DateTime? ListoUtc { get; set; }
+
     public DateTime? EntregadoUtc { get; set; }
 
     // Solo se ve en el panel.

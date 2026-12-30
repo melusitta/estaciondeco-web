@@ -35,6 +35,18 @@ public class PedidoModel(TiendaContext db, PedidoService pedidos, ILogger<Pedido
             : Volver(id, entregado ? "Marcado como entregado." : "Marcado como no entregado.");
     }
 
+    public async Task<IActionResult> OnPostListoAsync(int id, bool listo)
+    {
+        DateTime? fecha = listo ? DateTime.UtcNow : null;
+        var cambios = await db.Pedidos
+            .Where(p => p.Id == id && p.Estado == EstadoPedido.Pagado && p.EntregadoUtc == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.ListoUtc, fecha));
+
+        return cambios == 0
+            ? Volver(id, "Solo se puede preparar un pedido pagado y sin entregar.", ok: false)
+            : Volver(id, listo ? "Marcado como listo. Acordate de avisarle a quien compró." : "Marcado como no listo.");
+    }
+
     public async Task<IActionResult> OnPostRevisadoAsync(int id)
     {
         await db.Pedidos.Where(p => p.Id == id)

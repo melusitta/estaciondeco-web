@@ -28,6 +28,10 @@
                 <div class="text-secondary">
                     @Hora.Argentina(pedido.CreadoUtc) · @pedido.Items.Sum(i => i.Cantidad) @(pedido.Items.Sum(i => i.Cantidad) == 1 ? "unidad" : "unidades")
                 </div>
+                @if (pedido.RetiroNombre is not null)
+                {
+                    <div class="text-break">Retira en: @pedido.RetiroNombre</div>
+                }
                 <partial name="_EstadoPedido" model="pedido" />
             </div>
             <strong>@pedido.Total.ToString("C")</strong>

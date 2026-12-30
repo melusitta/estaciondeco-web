@@ -231,7 +231,8 @@ public sealed class PedidoServiceTests : IDisposable
     {
         var producto = await _db.Productos.AsNoTracking().SingleAsync();
         var carrito = new DetalleCarrito([new LineaCarrito(producto, cantidad)], []);
-        return await _servicio.CrearAsync(carrito, "Ana Prueba", "ana@example.com", "1155550000");
+        return await _servicio.CrearAsync(carrito, "Ana Prueba", "ana@example.com", "1155550000",
+            new PuntoRetiro { Nombre = "Plaza", Direccion = "Centro", Horario = "Sábados" });
     }
 
     // Olvida lo que quedó en memoria, como si fuera un pedido web nuevo.

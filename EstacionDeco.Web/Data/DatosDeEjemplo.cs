@@ -8,6 +8,14 @@ public static class DatosDeEjemplo
 {
     public static async Task CargarAsync(TiendaContext db)
     {
+        // Quedan ocultos hasta que se completen desde el panel.
+        if (!await db.PuntosRetiro.AnyAsync())
+        {
+            db.PuntosRetiro.AddRange(
+                new PuntoRetiro { Nombre = "Estación de tren", Direccion = "", Horario = "Día y hora a coordinar" },
+                new PuntoRetiro { Nombre = "Puesto en la plaza", Direccion = "", Horario = "Sábados y domingos" });
+            await db.SaveChangesAsync();
+        }
         // Si ya hay categorías, no toca nada.
         if (await db.Categorias.AnyAsync()) return;
 

@@ -203,12 +203,12 @@ public sealed class PanelTests : IDisposable
         return pedido.Id;
     });
 
-    private static Task<HttpResponseMessage> IngresarAsync(HttpClient navegador, string clave, string consulta = "") =>
+    internal static Task<HttpResponseMessage> IngresarAsync(HttpClient navegador, string clave, string consulta = "") =>
         EnviarAsync(navegador, "/admin/ingresar" + consulta, "/admin/ingresar" + consulta,
             new() { ["Email"] = TiendaDePrueba.Email, ["Clave"] = clave });
 
     // Abre la página, toma el token antifalsificación y envía el formulario, como un navegador.
-    private static async Task<HttpResponseMessage> EnviarAsync(
+    internal static async Task<HttpResponseMessage> EnviarAsync(
         HttpClient navegador, string pagina, string destino, Dictionary<string, string> campos, byte[]? foto = null)
     {
         var html = await navegador.GetStringAsync(pagina);

@@ -6,8 +6,9 @@
 
     var (titulo, texto) = pedido.Estado switch
     {
-        EstadoPedido.Pagado => ("¡Gracias por tu compra!", "Recibimos tu pago. Te vamos a contactar para coordinar la entrega."),
-        EstadoPedido.Rechazado => ("El pago no se pudo completar", "Tu carrito sigue guardado: podés volver a intentarlo con otro medio de pago."),
+        EstadoPedido.Pagado when pedido.EntregadoUtc is not null => ("¡Gracias por tu compra!", "Ya entregamos este pedido."),
+        EstadoPedido.Pagado when pedido.ListoUtc is not null => ("¡Tu pedido está listo!", "Ya lo podés retirar."),
+        EstadoPedido.Pagado => ("¡Gracias por tu compra!", "Recibimos tu pago. Te vamos a contactar para coordinar la entrega."),        EstadoPedido.Rechazado => ("El pago no se pudo completar", "Tu carrito sigue guardado: podés volver a intentarlo con otro medio de pago."),
         EstadoPedido.Cancelado => ("Este pedido se canceló", "No se registró ningún pago."),
         EstadoPedido.Reembolsado => ("Este pedido se reembolsó", "Mercado Pago te devuelve el dinero por el mismo medio de pago."),
         EstadoPedido.EnDisputa => ("Este pago está en revisión", "Mercado Pago está analizando el reclamo."),
@@ -33,6 +34,16 @@
         <a class="btn btn-acento" asp-page="/Carrito">Volver al carrito</a>
     }
 </div>
+
+@if (pedido.RetiroNombre is not null && pedido.Estado is EstadoPedido.Pagado or EstadoPedido.Pendiente)
+{
+    <h2 class="h4">Retiro en persona</h2>
+    <p class="text-break mb-4">
+        <strong>@pedido.RetiroNombre</strong><br />
+        @pedido.RetiroDireccion<br />
+        @pedido.RetiroHorario
+    </p>
+}
 
 <h2 class="h4">Pedido n.º @pedido.Id</h2>
 <ul class="list-unstyled">

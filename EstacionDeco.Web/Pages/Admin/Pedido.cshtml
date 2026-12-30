@@ -53,6 +53,18 @@
         </p>
 
         <h2 class="h4 mt-4">Entrega</h2>
+        @if (pedido.RetiroNombre is not null)
+        {
+            <p class="text-break">
+                <strong>@pedido.RetiroNombre</strong><br />
+                @pedido.RetiroDireccion<br />
+                @pedido.RetiroHorario
+            </p>
+        }
+        else
+        {
+            <p>Esta compra es anterior a los retiros: no tiene un lugar elegido.</p>
+        }
         @if (pedido.EntregadoUtc is { } entregado)
         {
             <p>Entregado el @Hora.Argentina(entregado).</p>
@@ -62,9 +74,25 @@
         }
         else if (pedido.Estado == EstadoPedido.Pagado)
         {
-            <form method="post" asp-page-handler="Entrega">
-                <button class="btn btn-acento" name="entregado" value="true">Marcar como entregado</button>
-            </form>
+            @if (pedido.ListoUtc is { } listo)
+            {
+                <p>Listo para retirar desde el @Hora.Argentina(listo).</p>
+            }
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" asp-page-handler="Listo">
+                    @if (pedido.ListoUtc is null)
+                    {
+                        <button class="btn btn-acento" name="listo" value="true">Marcar como listo para retirar</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-outline-secondary" name="listo" value="false">Todavía no está listo</button>
+                    }
+                </form>
+                <form method="post" asp-page-handler="Entrega">
+                    <button class="btn @(pedido.ListoUtc is null ? "btn-outline-secondary" : "btn-acento")" name="entregado" value="true">Marcar como entregado</button>
+                </form>
+            </div>
         }
         else
         {

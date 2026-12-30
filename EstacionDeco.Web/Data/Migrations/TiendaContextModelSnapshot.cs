@@ -15,7 +15,7 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229235258_Panel";
+    public override string LastMigrationId => "20261230155624_Retiros";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -84,6 +84,9 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("TEXT");
 
+                b.Property<DateTime?>("ListoUtc")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -98,6 +101,18 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<DateTime?>("PagadoUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RetiroDireccion")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RetiroHorario")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RetiroNombre")
+                    .HasMaxLength(80)
                     .HasColumnType("TEXT");
 
                 b.Property<string>("Revision")
@@ -206,6 +221,35 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Productos");
+            });
+
+        modelBuilder.Entity("EstacionDeco.Web.Models.PuntoRetiro", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("Activo")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Direccion")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Horario")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("PuntosRetiro");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUser", b =>

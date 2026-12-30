@@ -1,0 +1,40 @@
+@page "/admin/retiro/{id:int?}"
+@model RetiroModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Agregar lugar de retiro" : "Editar lugar de retiro";
+}
+
+<div class="formulario">
+    <h1 class="mb-4">@ViewData["Title"]</h1>
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label" asp-for="Datos.Nombre">Nombre</label>
+            <input class="form-control" asp-for="Datos.Nombre" placeholder="Estación de tren" required />
+            <span asp-validation-for="Datos.Nombre" class="sin-stock"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" asp-for="Datos.Direccion">Dónde queda</label>
+            <input class="form-control" asp-for="Datos.Direccion" required aria-describedby="ayuda-direccion" />
+            <div class="form-text" id="ayuda-direccion">Lo ve cualquiera que entre a comprar: usá un lugar público, no tu casa.</div>
+            <span asp-validation-for="Datos.Direccion" class="sin-stock"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" asp-for="Datos.Horario">Días y horarios</label>
+            <input class="form-control" asp-for="Datos.Horario" placeholder="Sábados y domingos de 15 a 20" required />
+            <span asp-validation-for="Datos.Horario" class="sin-stock"></span>
+        </div>
+
+        <div class="form-check mb-4">
+            <input class="form-check-input" asp-for="Datos.Activo" />
+            <label class="form-check-label" asp-for="Datos.Activo">Visible en la tienda</label>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <button class="btn btn-acento" type="submit">Guardar lugar</button>
+            <a asp-page="/Admin/Retiros">Cancelar</a>
+        </div>
+    </form>
+</div>
