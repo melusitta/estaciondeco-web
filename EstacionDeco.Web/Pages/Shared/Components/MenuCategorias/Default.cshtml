@@ -1,0 +1,8 @@
+@model List<Categoria>
+
+@foreach (var categoria in Model)
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-page="/Catalogo" asp-route-slug="@categoria.Slug">@categoria.Nombre</a>
+    </li>
+}

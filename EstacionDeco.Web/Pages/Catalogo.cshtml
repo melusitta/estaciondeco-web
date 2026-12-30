@@ -1,0 +1,34 @@
+@page "/catalogo/{slug?}"
+@model CatalogoModel
+@{
+    var titulo = Model.CategoriaActual?.Nombre ?? "Todos los productos";
+    ViewData["Title"] = titulo;
+}
+
+<h1 class="mb-3">@titulo</h1>
+
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por categoría">
+    <a class="filtro" asp-page="/Catalogo" asp-route-slug=""
+       aria-current="@(Model.CategoriaActual is null ? "page" : null)">Todos</a>
+    @foreach (var categoria in Model.Categorias)
+    {
+        <a class="filtro" asp-page="/Catalogo" asp-route-slug="@categoria.Slug"
+           aria-current="@(categoria.Id == Model.CategoriaActual?.Id ? "page" : null)">@categoria.Nombre</a>
+    }
+</nav>
+
+@if (Model.Productos.Count == 0)
+{
+    <p>Todavía no hay productos en esta categoría.</p>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach (var producto in Model.Productos)
+        {
+            <div class="col">
+                <partial name="_TarjetaProducto" model="producto" />
+            </div>
+        }
+    </div>
+}

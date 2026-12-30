@@ -1,0 +1,27 @@
+﻿@page
+@model ErrorModel
+@{
+    // Sin el diseño común: el menú consulta la base, y la falla podría estar justo ahí.
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Error - Estación Deco</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <main class="container py-5">
+        <h1>Algo salió mal</h1>
+        <p>No pudimos mostrar la página. Volvé a intentarlo en unos minutos.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p>Código del error: <code>@Model.RequestId</code></p>
+        }
+        <a class="btn btn-acento" href="/">Volver al inicio</a>
+    </main>
+</body>
+</html>

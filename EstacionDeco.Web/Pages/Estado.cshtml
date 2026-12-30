@@ -1,0 +1,13 @@
+@page "/Estado/{codigo:int}"
+@{
+    var noEncontrada = (string?)RouteData.Values["codigo"] == "404";
+    ViewData["Title"] = noEncontrada ? "Página no encontrada" : "No pudimos abrir la página";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>
+    @(noEncontrada
+        ? "Puede que el producto ya no esté disponible o que la dirección tenga un error."
+        : "Volvé a intentarlo en unos minutos.")
+</p>
+<a class="btn btn-acento" asp-page="/Catalogo" asp-route-slug="">Ver productos</a>

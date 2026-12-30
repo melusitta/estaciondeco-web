@@ -1,0 +1,36 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="py-4 mb-4">
+    <h1 class="display-5">Aromas y detalles para tu casa</h1>
+    <p class="lead">Velas, sahumerios, perfuminas y deco.</p>
+    <a class="btn btn-acento btn-lg" asp-page="/Catalogo" asp-route-slug="">Ver productos</a>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4 mb-3">Categorías</h2>
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var categoria in Model.Categorias)
+        {
+            <a class="filtro" asp-page="/Catalogo" asp-route-slug="@categoria.Slug">@categoria.Nombre</a>
+        }
+    </div>
+</section>
+
+@if (Model.Destacados.Count > 0)
+{
+    <section>
+        <h2 class="h4 mb-3">Destacados</h2>
+        <div class="row row-cols-2 row-cols-lg-4 g-3">
+            @foreach (var producto in Model.Destacados)
+            {
+                <div class="col">
+                    <partial name="_TarjetaProducto" model="producto" />
+                </div>
+            }
+        </div>
+    </section>
+}

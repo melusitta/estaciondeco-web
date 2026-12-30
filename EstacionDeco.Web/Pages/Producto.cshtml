@@ -1,0 +1,35 @@
+@page "/producto/{slug}"
+@model ProductoModel
+@{
+    var producto = Model.Producto;
+    ViewData["Title"] = producto.Nombre;
+}
+
+<nav aria-label="Ubicación">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-page="/Catalogo" asp-route-slug="">Productos</a></li>
+        <li class="breadcrumb-item">
+            <a asp-page="/Catalogo" asp-route-slug="@producto.Categoria.Slug">@producto.Categoria.Nombre</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@producto.Nombre</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <img src="@producto.ImagenUrl" class="foto rounded" alt="@producto.Nombre" />
+    </div>
+    <div class="col-md-6">
+        <h1>@producto.Nombre</h1>
+        <p class="precio fs-3">@producto.Precio.ToString("C")</p>
+        @if (producto.HayStock)
+        {
+            <p>Disponible</p>
+        }
+        else
+        {
+            <p class="sin-stock">Sin stock</p>
+        }
+        <p>@producto.Descripcion</p>
+    </div>
+</div>

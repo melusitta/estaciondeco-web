@@ -1,0 +1,82 @@
+/* Colores de la tienda: para cambiar la paleta, alcanza con editar estas líneas. */
+:root {
+  --fondo: #fffdfa;
+  --texto: #3b302a;
+  --acento: #96492f;
+  --borde: #e6dcd2;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+a {
+  color: var(--acento);
+}
+
+h1, .navbar-brand {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  color: var(--acento);
+}
+
+.border-top, .border-bottom {
+  border-color: var(--borde) !important;
+}
+
+.btn-acento {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--acento);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #7a3a25;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #7a3a25;
+}
+
+.tarjeta {
+  border-color: var(--borde);
+  overflow: hidden;
+}
+
+.tarjeta:hover {
+  border-color: var(--acento);
+}
+
+.tarjeta a {
+  color: var(--texto);
+  text-decoration: none;
+}
+
+/* Todas las fotos se ven cuadradas, aunque tengan otra proporción. */
+.foto {
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+  background: var(--borde);
+}
+
+.precio {
+  font-weight: 600;
+}
+
+.sin-stock {
+  color: #a12622;
+}
+
+.filtro {
+  border: 1px solid var(--borde);
+  border-radius: 2rem;
+  padding: .4rem 1rem;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.filtro[aria-current] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+}
