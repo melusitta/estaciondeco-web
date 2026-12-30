@@ -1,3 +1,4 @@
+﻿@inject EstacionDeco.Web.Carrito.CarritoService Carrito
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
@@ -12,6 +13,8 @@
         <nav class="navbar navbar-expand-md border-bottom">
             <div class="container">
                 <a class="navbar-brand" asp-page="/Index">Estación Deco</a>
+                @* Queda fuera del menú plegable para que en el celular se vea siempre. *@
+                <a class="enlace-carrito ms-auto me-3 order-md-last ms-md-3 me-md-0" asp-page="/Carrito">Carrito (@Carrito.CantidadTotal)</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                         aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>

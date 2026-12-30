@@ -67,6 +67,41 @@ h1, .navbar-brand {
   color: #a12622;
 }
 
+.enlace-carrito {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cantidad {
+  width: 5.5rem;
+}
+
+.btn-link {
+  --bs-btn-color: var(--acento);
+  --bs-btn-hover-color: #7a3a25;
+}
+
+/* Foto, datos y subtotal. En el celular el subtotal baja a otra fila. */
+.linea-carrito {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: .75rem 1rem;
+}
+
+.linea-carrito .subtotal {
+  grid-column: 2;
+}
+
+@media (min-width: 768px) {
+  .linea-carrito {
+    grid-template-columns: 5.5rem 1fr auto;
+  }
+
+  .linea-carrito .subtotal {
+    grid-column: auto;
+  }
+}
+
 .filtro {
   border: 1px solid var(--borde);
   border-radius: 2rem;

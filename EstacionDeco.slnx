@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="EstacionDeco.Web/EstacionDeco.Web.csproj" />
+  <Project Path="EstacionDeco.Tests/EstacionDeco.Tests.csproj" />
 </Solution>

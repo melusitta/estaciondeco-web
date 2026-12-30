@@ -31,5 +31,25 @@
             <p class="sin-stock">Sin stock</p>
         }
         <p>@producto.Descripcion</p>
+
+        @if (Model.Mensaje is not null)
+        {
+            <div class="alert @(Model.MensajeOk ? "alert-success" : "alert-warning")" role="status">
+                @Model.Mensaje <a class="alert-link" asp-page="/Carrito">Ver carrito</a>
+            </div>
+        }
+
+        @if (producto.HayStock)
+        {
+            @* method="post": Razor Pages agrega solo el token antifalsificación. *@
+            <form method="post" class="d-flex align-items-end gap-2">
+                <div>
+                    <label class="form-label" for="cantidad">Cantidad</label>
+                    <input class="form-control cantidad" type="number" id="cantidad" name="cantidad"
+                           value="1" min="1" max="@producto.Stock" required />
+                </div>
+                <button class="btn btn-acento" type="submit">Agregar al carrito</button>
+            </form>
+        }
     </div>
 </div>

@@ -1,3 +1,4 @@
+using EstacionDeco.Web.Carrito;
 using EstacionDeco.Web.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,10 @@ conexion.DataSource = Path.Combine(builder.Environment.ContentRootPath, conexion
 
 builder.Services.AddDbContext<TiendaContext>(opciones =>
     opciones.UseSqlite(conexion.ConnectionString));
+
+// Carrito: se crea uno por cada pedido del navegador ("Scoped").
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<CarritoService>();
 
 var app = builder.Build();
 

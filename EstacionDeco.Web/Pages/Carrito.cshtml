@@ -1,0 +1,68 @@
+@page "/carrito"
+@model CarritoModel
+@{
+    ViewData["Title"] = "Carrito";
+}
+
+<h1 class="mb-3">Carrito</h1>
+
+@if (Model.Mensaje is not null)
+{
+    <div class="alert @(Model.MensajeOk ? "alert-success" : "alert-warning")" role="status">@Model.Mensaje</div>
+}
+@foreach (var aviso in Model.Detalle.Avisos)
+{
+    <div class="alert alert-warning" role="status">@aviso</div>
+}
+
+@if (Model.Detalle.Lineas.Count == 0)
+{
+    <p>Tu carrito está vacío.</p>
+    <a class="btn btn-acento" asp-page="/Catalogo" asp-route-slug="">Ver productos</a>
+}
+else
+{
+    <ul class="list-unstyled mb-0">
+        @foreach (var linea in Model.Detalle.Lineas)
+        {
+            var producto = linea.Producto;
+            var campo = $"cantidad-{producto.Id}";
+            <li class="linea-carrito border-bottom py-3">
+                <img src="@producto.ImagenUrl" class="foto rounded" alt="" />
+                <div>
+                    <h2 class="h6 mb-1">
+                        <a asp-page="/Producto" asp-route-slug="@producto.Slug">@producto.Nombre</a>
+                    </h2>
+                    <p class="mb-2">@producto.Precio.ToString("C") c/u</p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form method="post" asp-page-handler="Cantidad" class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="productoId" value="@producto.Id" />
+                            <label class="visually-hidden" for="@campo">Cantidad de @producto.Nombre</label>
+                            <input class="form-control form-control-sm cantidad" type="number" id="@campo" name="cantidad"
+                                   value="@linea.Cantidad" min="1" max="@producto.Stock" required />
+                            <button class="btn btn-sm btn-outline-secondary" type="submit">Actualizar</button>
+                        </form>
+                        <form method="post" asp-page-handler="Quitar">
+                            <input type="hidden" name="productoId" value="@producto.Id" />
+                            <button class="btn btn-sm btn-link" type="submit" aria-label="Quitar @producto.Nombre">Quitar</button>
+                        </form>
+                    </div>
+                </div>
+                <p class="precio subtotal mb-0">@linea.Subtotal.ToString("C")</p>
+            </li>
+        }
+    </ul>
+
+    <p class="d-flex justify-content-between fs-4 my-4">
+        <span>Total</span>
+        <strong id="total">@Model.Detalle.Total.ToString("C")</strong>
+    </p>
+
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+        <form method="post" asp-page-handler="Vaciar">
+            <button class="btn btn-link" type="submit">Vaciar carrito</button>
+        </form>
+    </div>
+}
