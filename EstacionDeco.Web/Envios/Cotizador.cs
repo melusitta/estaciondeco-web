@@ -3,16 +3,17 @@ using EstacionDeco.Web.Models;
 
 namespace EstacionDeco.Web.Envios;
 
-// Lo que responde el correo por cada servicio. Economico = es el clásico, el que puede ser gratis.
+// Lo que se ofrece por cada servicio de un correo. PuedeSerGratis = entra en la promoción de envío gratis.
 public record Cotizacion(
-    string Codigo, TipoEntrega Tipo, string Servicio, decimal Precio, int DiasMinimo, int DiasMaximo, bool Economico);
+    string Codigo, string Correo, TipoEntrega Tipo, string Servicio, decimal Precio, int DiasMinimo, int DiasMaximo,
+    bool PuedeSerGratis = false);
 
-public record Sucursal(string Codigo, string Nombre, string Direccion, string Horario);
+public record Sucursal(string Codigo, string Correo, string Nombre, string Direccion, string Horario);
 
 public class CotizadorException(string mensaje, Exception? causa = null) : Exception(mensaje, causa);
 
-// Lo que la tienda necesita de un correo, sin importar cuál sea.
-// Cuando estén las claves de MiCorreo, se agrega otra clase que cumpla esto y la pantalla no cambia.
+// Lo que la tienda necesita de los correos, sin importar cuáles sean.
+// Para usar precios reales se agrega otra clase que cumpla esto, y la pantalla no cambia.
 public interface ICotizador
 {
     bool Disponible { get; }
@@ -24,6 +25,8 @@ public interface ICotizador
 // Inventa precios parecidos a los reales, para probar la pantalla. Program.cs solo lo usa en desarrollo.
 public class CotizadorDePrueba : ICotizador
 {
+    private const string CorreoArgentino = "Correo Argentino", Andreani = "Andreani", Oca = "OCA";
+
     public bool Disponible => true;
     public bool EsDePrueba => true;
 
@@ -37,16 +40,22 @@ public class CotizadorDePrueba : ICotizador
 
         return Task.FromResult<List<Cotizacion>>(
         [
-            new("domicilio-clasico", TipoEntrega.Domicilio, "Correo Argentino Clásico", 9300m + recargo, 3 + demora, 6 + demora, true),
-            new("domicilio-expreso", TipoEntrega.Domicilio, "Correo Argentino Expreso", 10600m + recargo, 2 + demora, 4 + demora, false),
-            new("sucursal-clasico", TipoEntrega.Sucursal, "Sucursal de Correo Argentino", 6600m + recargo, 3 + demora, 6 + demora, true)
+            new("domicilio-clasico", CorreoArgentino, TipoEntrega.Domicilio, "Correo Argentino Clásico", 9300m + recargo, 3 + demora, 6 + demora, true),
+            new("domicilio-expreso", CorreoArgentino, TipoEntrega.Domicilio, "Correo Argentino Expreso", 10600m + recargo, 2 + demora, 4 + demora),
+            new("andreani-domicilio", Andreani, TipoEntrega.Domicilio, "Andreani", 10100m + recargo, 2 + demora, 5 + demora),
+            new("oca-domicilio", Oca, TipoEntrega.Domicilio, "OCA", 9800m + recargo, 3 + demora, 5 + demora),
+            new("sucursal-clasico", CorreoArgentino, TipoEntrega.Sucursal, "Sucursal de Correo Argentino", 6600m + recargo, 3 + demora, 6 + demora, true),
+            new("andreani-sucursal", Andreani, TipoEntrega.Sucursal, "Sucursal de Andreani", 7400m + recargo, 2 + demora, 5 + demora),
+            new("oca-sucursal", Oca, TipoEntrega.Sucursal, "Sucursal de OCA", 7100m + recargo, 3 + demora, 5 + demora)
         ]);
     }
 
     public Task<List<Sucursal>> SucursalesAsync(string codigoPostal) => Task.FromResult<List<Sucursal>>(
     [
-        new("PRUEBA1", "Sucursal de prueba Centro", $"Calle Inventada 123 (CP {codigoPostal})", "Lunes a viernes de 10 a 18"),
-        new("PRUEBA2", "Sucursal de prueba Norte", $"Avenida Inventada 456 (CP {codigoPostal})", "Lunes a viernes de 9 a 16")
+        new("PRUEBA1", CorreoArgentino, "Sucursal de prueba Centro", $"Calle Inventada 123 (CP {codigoPostal})", "Lunes a viernes de 10 a 18"),
+        new("PRUEBA2", CorreoArgentino, "Sucursal de prueba Norte", $"Avenida Inventada 456 (CP {codigoPostal})", "Lunes a viernes de 9 a 16"),
+        new("ANDREANI1", Andreani, "Andreani de prueba", $"Calle Imaginaria 789 (CP {codigoPostal})", "Lunes a viernes de 9 a 18"),
+        new("OCA1", Oca, "OCA de prueba", $"Avenida Imaginaria 321 (CP {codigoPostal})", "Lunes a viernes de 8 a 17")
     ]);
 }
 

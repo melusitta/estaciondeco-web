@@ -104,6 +104,43 @@ public sealed class EnviosTests : IDisposable
     }
 
     [Theory]
+    [InlineData("andreani-sucursal", "ANDREANI1", "OCA1", 7400)]
+    [InlineData("oca-sucursal", "OCA1", "PRUEBA1", 7100)]
+    public async Task Cada_correo_ofrece_solo_sus_sucursales(string opcion, string propia, string ajena, int precio)
+    {
+        var navegador = await ConCarritoAsync(_tienda);
+        await CodigoPostalAsync(navegador, "1865");
+
+        var conAjena = await ComprarAsync(navegador, opcion, new() { ["SucursalCodigo"] = ajena });
+        var pagina = await TextoAsync(conAjena);
+        Assert.Contains("Elegí una sucursal", pagina);
+        Assert.Contains($"value=\"{propia}\"", pagina);
+        Assert.DoesNotContain($"value=\"{ajena}\"", pagina);
+        Assert.Equal(0, await CantidadAsync());
+
+        await ComprarAsync(navegador, opcion, new() { ["SucursalCodigo"] = propia });
+        var pedido = await PedidoAsync();
+        Assert.Equal(12500m + precio, pedido.Total);
+        Assert.Equal(propia, pedido.Envio!.SucursalCodigo);
+    }
+
+    [Theory]
+    [InlineData("andreani-domicilio", "Andreani", 12600)]
+    [InlineData("oca-domicilio", "OCA", 12300)]
+    public async Task Andreani_y_OCA_a_domicilio_se_cobran_aunque_haya_envio_gratis(string opcion, string servicio, int precio)
+    {
+        await _tienda.ConBaseAsync(db => db.AjustesEnvio.ExecuteUpdateAsync(s => s.SetProperty(a => a.GratisDesde, 100m)));
+        var navegador = await ConCarritoAsync(_tienda);
+        await CodigoPostalAsync(navegador, "5000");
+
+        await ComprarAsync(navegador, opcion, Direccion());
+
+        var pedido = await PedidoAsync();
+        Assert.Equal(12500m + precio, pedido.Total);
+        Assert.Equal((servicio, (decimal)precio), (pedido.Envio!.Servicio, pedido.Envio.Precio));
+    }
+
+    [Theory]
     [InlineData("Direccion.Calle", "", "Escribí la calle")]
     [InlineData("Direccion.Provincia", "", "Elegí la provincia")]
     [InlineData("Direccion.Provincia", "O", "Elegí la provincia")]

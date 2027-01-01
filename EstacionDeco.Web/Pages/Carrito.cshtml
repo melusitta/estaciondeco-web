@@ -129,7 +129,7 @@ else
                                 <details class="direcciones border-bottom">
                                     <summary>Ver direcciones</summary>
                                     <ul class="list-unstyled mb-0">
-                                        @foreach (var sucursal in entregas.Sucursales)
+                                        @foreach (var sucursal in entregas.SucursalesDe(opcion))
                                         {
                                             <li class="py-2">
                                                 <strong>@sucursal.Nombre</strong><br />

@@ -25,6 +25,11 @@ public record Entregas(
     // Lo que el comprador eligió antes, solo si todavía existe.
     public OpcionEntrega? Elegida => Opciones.FirstOrDefault(o => o.Id == ElegidaId);
 
+    // Las sucursales del correo de esa opción: un paquete de OCA no se retira en Andreani.
+    public List<Sucursal> SucursalesDe(OpcionEntrega opcion) => opcion.Tipo == TipoEntrega.Sucursal
+        ? [.. Sucursales.Where(s => s.Correo == opcion.Cotizacion?.Correo)]
+        : [];
+
     // El paquete se conoce y entra en el correo: tiene sentido pedir el código postal.
     public bool SePuedeEnviar => HayCorreo && Paquete is { EntraEnElCorreo: true };
 
@@ -71,10 +76,10 @@ public class EntregaService(
 
                 var hoy = Hora.Hoy();
                 opciones.AddRange(cotizaciones
-                    // Sin sucursales en la zona, no se ofrece retirar en una.
-                    .Where(c => c.Tipo != TipoEntrega.Sucursal || sucursales.Count > 0)
+                    // Si ese correo no tiene sucursales en la zona, no se ofrece retirar en una.
+                    .Where(c => c.Tipo != TipoEntrega.Sucursal || sucursales.Any(s => s.Correo == c.Correo))
                     .Select(c => new OpcionEntrega(c.Codigo, c.Tipo, c.Servicio,
-                        esGratis && c.Economico ? 0m : c.Precio,
+                        esGratis && c.PuedeSerGratis ? 0m : c.Precio,
                         DiasHabiles.Rango(hoy, c.DiasMinimo, c.DiasMaximo), Cotizacion: c)));
 
                 if (opciones.Count == 0) aviso = "El correo no llega a ese código postal.";

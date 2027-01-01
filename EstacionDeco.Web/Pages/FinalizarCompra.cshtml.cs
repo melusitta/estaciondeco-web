@@ -97,7 +97,7 @@ public class FinalizarCompraModel(
     {
         if (!await CargarAsync()) return VolverAlCarrito();
 
-        if (Entregas.Sucursales.Count == 1) SucursalCodigo = Entregas.Sucursales[0].Codigo; // no hay nada que elegir
+        if (Entregas.SucursalesDe(Entrega) is [var unica]) SucursalCodigo = unica.Codigo; // no hay nada que elegir
         return Page();
     }
 
@@ -105,7 +105,7 @@ public class FinalizarCompraModel(
     {
         if (!await CargarAsync()) return VolverAlCarrito();
 
-        var sucursal = Entregas.Sucursales.FirstOrDefault(s => s.Codigo == SucursalCodigo);
+        var sucursal = Entregas.SucursalesDe(Entrega).FirstOrDefault(s => s.Codigo == SucursalCodigo);
         if (Entrega.Tipo == TipoEntrega.Sucursal && sucursal is null)
         {
             ModelState.AddModelError(nameof(SucursalCodigo), "Elegí una sucursal.");
