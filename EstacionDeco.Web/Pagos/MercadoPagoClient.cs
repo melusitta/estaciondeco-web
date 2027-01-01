@@ -38,6 +38,16 @@ public class MercadoPagoClient(
 
     public async Task<OrdenCreada> CrearOrdenAsync(Pedido pedido)
     {
+        var items = pedido.Items
+            .Select(i => new ItemOrden(i.Nombre, i.Cantidad, Monto(i.PrecioUnitario),
+                i.ProductoId.ToString(CultureInfo.InvariantCulture)))
+            .ToList();
+        // El envío va como un renglón más, para que la suma de los renglones dé el total.
+        if (pedido.Envio is { Precio: > 0 } envio)
+        {
+            items.Add(new ItemOrden($"Envío: {envio.Servicio}", 1, Monto(envio.Precio), "envio"));
+        }
+
         var cuerpo = new Dictionary<string, object>
         {
             ["type"] = "online",
@@ -45,13 +55,7 @@ public class MercadoPagoClient(
             ["total_amount"] = Monto(pedido.Total),
             ["external_reference"] = pedido.Codigo,
             ["payer"] = new { email = pedido.Email },
-            ["items"] = pedido.Items.Select(i => new
-            {
-                title = i.Nombre,
-                quantity = i.Cantidad,
-                unit_price = Monto(i.PrecioUnitario),
-                external_code = i.ProductoId.ToString(CultureInfo.InvariantCulture)
-            }).ToArray()
+            ["items"] = items
         };
 
         var config = new Dictionary<string, object> { ["statement_descriptor"] = "ESTACIONDECO" };
@@ -68,7 +72,7 @@ public class MercadoPagoClient(
 
         using var pedidoHttp = new HttpRequestMessage(HttpMethod.Post, "v1/orders")
         {
-            Content = JsonContent.Create(cuerpo)
+            Content = JsonContent.Create(cuerpo, options: Json)
         };
         // Si este mismo envío llegara dos veces, Mercado Pago no crea dos órdenes.
         pedidoHttp.Headers.Add("X-Idempotency-Key", pedido.Codigo);
@@ -144,5 +148,6 @@ public class MercadoPagoClient(
     // Siempre con punto y dos decimales ("12500.50"), sin importar el idioma del servidor.
     private static string Monto(decimal pesos) => pesos.ToString("0.00", CultureInfo.InvariantCulture);
 
+    private record ItemOrden(string Title, int Quantity, string UnitPrice, string ExternalCode);
     private record RespuestaCreacion(string? Id, string? CheckoutUrl);
 }

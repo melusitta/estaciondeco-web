@@ -17,7 +17,7 @@
 }
 else if (Model.ListoUtc is not null && Model.Estado == EstadoPedido.Pagado)
 {
-    <span class="badge text-bg-info">Listo para retirar</span>
+    <span class="badge text-bg-info">@(Model.Envio is null ? "Listo para retirar" : "Despachado")</span>
 }
 @if (Model.Revision is not null && !Model.RevisionResuelta)
 {

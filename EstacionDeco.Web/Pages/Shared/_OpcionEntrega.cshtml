@@ -1,0 +1,28 @@
+@using EstacionDeco.Web.Envios
+@model OpcionEntrega
+@{
+    // data-envio y data-total los escribe el servidor: entrega.js solo los muestra, no calcula nada.
+    var productos = (decimal)ViewData["Productos"]!;
+    var elegida = (string?)ViewData["ElegidaId"] == Model.Id;
+    var precio = Model.Precio == 0 ? "Gratis" : Model.Precio.ToString("C");
+}
+<div class="form-check border-bottom py-3">
+    <input class="form-check-input" type="radio" name="entrega" value="@Model.Id" id="entrega-@Model.Id" required
+           checked="@elegida" data-envio="@precio" data-total="@((productos + Model.Precio).ToString("C"))" />
+    <label class="form-check-label w-100 text-break" for="entrega-@Model.Id">
+        <span class="d-flex justify-content-between gap-3">
+            <strong>@Model.Nombre</strong>
+            <span class="text-nowrap">@precio</span>
+        </span>
+        @if (Model.Retiro is { } retiro)
+        {
+            <span class="d-block">@retiro.Direccion</span>
+        }
+        <span class="d-block text-secondary">@(Model.Tipo switch
+        {
+            TipoEntrega.Domicilio => $"Llega {Model.Detalle}",
+            TipoEntrega.Sucursal => $"Retirás {Model.Detalle}",
+            _ => Model.Detalle
+        })</span>
+    </label>
+</div>

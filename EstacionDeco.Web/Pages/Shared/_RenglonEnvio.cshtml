@@ -1,0 +1,8 @@
+@model Pedido
+@if (Model.Envio is { } envio)
+{
+    <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+        <span>Envío: @envio.Servicio</span>
+        <span class="text-nowrap">@(envio.Precio == 0 ? "Gratis" : envio.Precio.ToString("C"))</span>
+    </li>
+}

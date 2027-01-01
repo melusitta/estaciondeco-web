@@ -16,8 +16,38 @@ public static class DatosDeEjemplo
                 new PuntoRetiro { Nombre = "Puesto en la plaza", Direccion = "", Horario = "Sábados y domingos" });
             await db.SaveChangesAsync();
         }
-        // Si ya hay categorías, no toca nada.
-        if (await db.Categorias.AnyAsync()) return;
+
+        // Si ya hay categorías, no toca los productos.
+        if (!await db.Categorias.AnyAsync()) await CargarProductosAsync(db);
+
+        // Una sola vez: si después se borran desde el panel, no vuelven.
+        if (!await db.AjustesEnvio.AnyAsync()) await CargarMedidasAsync(db);
+    }
+
+    // Medidas inventadas para los productos de ejemplo, así se puede probar el envío.
+    private static async Task CargarMedidasAsync(TiendaContext db)
+    {
+        var medidas = new Dictionary<string, Medidas>
+        {
+            ["vela-de-soja-vainilla"] = new(500, 12, 12, 12),
+            ["vela-de-soja-lavanda"] = new(500, 12, 12, 12),
+            ["sahumerios-de-sandalo"] = new(100, 25, 6, 4),
+            ["sahumerios-de-palo-santo"] = new(100, 25, 6, 4),
+            ["perfumina-textil-algodon"] = new(350, 20, 8, 8),
+            ["perfumina-textil-citricos"] = new(350, 20, 8, 8),
+            ["florero-de-ceramica"] = new(1500, 30, 20, 20),
+            ["bandeja-de-madera"] = new(1200, 45, 32, 8)
+        };
+        foreach (var producto in await db.Productos.Where(p => p.PesoGramos == null).ToListAsync())
+        {
+            if (medidas.TryGetValue(producto.Slug, out var valor)) producto.Medidas = valor;
+        }
+        db.AjustesEnvio.Add(new AjustesEnvio());
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task CargarProductosAsync(TiendaContext db)
+    {
 
         var velas = new Categoria { Nombre = "Velas", Slug = "velas", Orden = 1 };
         var sahumerios = new Categoria { Nombre = "Sahumerios", Slug = "sahumerios", Orden = 2 };

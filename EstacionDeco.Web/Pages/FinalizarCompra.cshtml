@@ -1,4 +1,5 @@
 @page "/finalizar-compra"
+@using EstacionDeco.Web.Envios
 @model FinalizarCompraModel
 @{
     ViewData["Title"] = "Finalizar compra";
@@ -12,6 +13,7 @@
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-warning" role="alert"></div>
             <input type="hidden" name="CentavosVistos" value="@Model.CentavosActuales" />
+            <input type="hidden" name="EntregaVista" value="@Model.EntregaActual" />
 
             <div class="mb-3">
                 <label asp-for="Datos.Nombre" class="form-label"></label>
@@ -29,31 +31,72 @@
                 <span asp-validation-for="Datos.Telefono" class="sin-stock"></span>
             </div>
 
-            <fieldset class="mb-4">
-                <legend class="h4 mb-3">Dónde retirás</legend>
-                @foreach (var retiro in Model.Retiros)
-                {
-                    <div class="form-check border-bottom py-3">
-                        <input class="form-check-input" type="radio" asp-for="RetiroId" value="@retiro.Id"
-                               id="retiro-@retiro.Id" required />
-                        <label class="form-check-label w-100 text-break" for="retiro-@retiro.Id">
-                            <span class="d-flex justify-content-between gap-3"><strong>@retiro.Nombre</strong> <span>Gratis</span></span>
-                            <span class="d-block">@retiro.Direccion</span>
-                            <span class="d-block text-secondary">@retiro.Horario</span>
-                        </label>
+            @if (Model.Entrega.Tipo == TipoEntrega.Domicilio)
+            {
+                <fieldset class="mb-4">
+                    <legend class="h4 mb-3">Dirección de entrega</legend>
+                    <div class="mb-3">
+                        <label asp-for="Direccion.Calle" class="form-label"></label>
+                        <input asp-for="Direccion.Calle" class="form-control" required />
+                        <span asp-validation-for="Direccion.Calle" class="sin-stock"></span>
                     </div>
-                }
-                <span asp-validation-for="RetiroId" class="sin-stock"></span>
-            </fieldset>
+                    <div class="row">
+                        <div class="col-12 col-sm-4 mb-3">
+                            <label asp-for="Direccion.Numero" class="form-label"></label>
+                            <input asp-for="Direccion.Numero" class="form-control" required />
+                            <span asp-validation-for="Direccion.Numero" class="sin-stock"></span>
+                        </div>
+                        <div class="col-6 col-sm-4 mb-3">
+                            <label asp-for="Direccion.Piso" class="form-label"></label>
+                            <input asp-for="Direccion.Piso" class="form-control" />
+                            <span asp-validation-for="Direccion.Piso" class="sin-stock"></span>
+                        </div>
+                        <div class="col-6 col-sm-4 mb-3">
+                            <label asp-for="Direccion.Departamento" class="form-label"></label>
+                            <input asp-for="Direccion.Departamento" class="form-control" />
+                            <span asp-validation-for="Direccion.Departamento" class="sin-stock"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Direccion.Localidad" class="form-label"></label>
+                        <input asp-for="Direccion.Localidad" class="form-control" autocomplete="address-level2" required />
+                        <span asp-validation-for="Direccion.Localidad" class="sin-stock"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Direccion.Provincia" class="form-label"></label>
+                        <select asp-for="Direccion.Provincia" class="form-select" required>
+                            <option value="">Elegí una</option>
+                            @foreach (var (letra, nombre) in Provincias.Todas)
+                            {
+                                <option value="@letra">@nombre</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Direccion.Provincia" class="sin-stock"></span>
+                    </div>
+                    <p class="mb-0">Código postal: <strong>@Model.Entregas.CodigoPostal</strong>. <a asp-page="/Carrito" asp-fragment="entrega">Cambiar</a></p>
+                </fieldset>
+            }
+            else if (Model.Entrega.Tipo == TipoEntrega.Sucursal)
+            {
+                <fieldset class="mb-4">
+                    <legend class="h4 mb-3">En qué sucursal retirás</legend>
+                    @foreach (var sucursal in Model.Entregas.Sucursales)
+                    {
+                        <div class="form-check border-bottom py-3">
+                            <input class="form-check-input" type="radio" asp-for="SucursalCodigo" value="@sucursal.Codigo"
+                                   id="sucursal-@sucursal.Codigo" required />
+                            <label class="form-check-label w-100 text-break" for="sucursal-@sucursal.Codigo">
+                                <strong class="d-block">@sucursal.Nombre</strong>
+                                <span class="d-block">@sucursal.Direccion</span>
+                                <span class="d-block text-secondary">@sucursal.Horario</span>
+                            </label>
+                        </div>
+                    }
+                    <span asp-validation-for="SucursalCodigo" class="sin-stock"></span>
+                </fieldset>
+            }
 
-            @if (Model.Retiros.Count == 0)
-            {
-                <p class="alert alert-warning">Por ahora no estamos tomando pedidos. Tu carrito queda guardado.</p>
-            }
-            else
-            {
-                <button class="btn btn-acento btn-lg" type="submit">Pagar con Mercado Pago</button>
-            }
+            <button class="btn btn-acento btn-lg" type="submit">Pagar con Mercado Pago</button>
         </form>
     </div>
 
@@ -67,10 +110,27 @@
                     <span class="text-nowrap">@linea.Subtotal.ToString("C")</span>
                 </li>
             }
+            <li class="d-flex justify-content-between gap-3 border-bottom py-2">
+                <span class="text-break">
+                    @(Model.Entrega.Tipo == TipoEntrega.Retiro ? "Retiro en persona: " : "")@Model.Entrega.Nombre
+                    @if (Model.Entrega.Retiro is { } retiro)
+                    {
+                        <span class="d-block">@retiro.Direccion</span>
+                    }
+                    <span class="d-block text-secondary">@(Model.Entrega.Tipo switch
+                    {
+                        TipoEntrega.Domicilio => $"Llega {Model.Entrega.Detalle}",
+                        TipoEntrega.Sucursal => $"Retirás {Model.Entrega.Detalle}",
+                        _ => Model.Entrega.Detalle
+                    })</span>
+                    <a asp-page="/Carrito" asp-fragment="entrega">Cambiar la entrega</a>
+                </span>
+                <span class="text-nowrap">@(Model.Entrega.Precio == 0 ? "Gratis" : Model.Entrega.Precio.ToString("C"))</span>
+            </li>
         </ul>
         <p class="d-flex justify-content-between fs-4">
             <span>Total</span>
-            <strong id="total">@Model.Detalle.Total.ToString("C")</strong>
+            <strong id="total">@Model.Total.ToString("C")</strong>
         </p>
         <a asp-page="/Carrito">Modificar el carrito</a>
     </div>

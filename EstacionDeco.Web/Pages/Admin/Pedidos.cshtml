@@ -32,6 +32,10 @@
                 {
                     <div class="text-break">Retira en: @pedido.RetiroNombre</div>
                 }
+                @if (pedido.Envio is { } envio)
+                {
+                    <div class="text-break">@(envio.Tipo == TipoEntrega.Domicilio ? $"Envío a {envio.Localidad}" : $"Envío a {envio.SucursalNombre}")</div>
+                }
                 <partial name="_EstadoPedido" model="pedido" />
             </div>
             <strong>@pedido.Total.ToString("C")</strong>

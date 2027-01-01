@@ -1,5 +1,5 @@
 using System.Net;
-using System.Text.RegularExpressions;
+using EstacionDeco.Web.Envios;
 using EstacionDeco.Web.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,15 +14,17 @@ public sealed class RetirosTests : IDisposable
     [Fact]
     public async Task Los_lugares_de_ejemplo_estan_ocultos_y_sin_lugares_no_se_puede_comprar()
     {
-        var navegador = await ConCarritoAsync();
+        using var tienda = new TiendaDePrueba { Cotizador = new SinCotizador() };
+        var navegador = await EnviosTests.ConCarritoAsync(tienda);
 
-        var pagina = await LeerAsync(navegador, "/finalizar-compra");
+        var pagina = await LeerAsync(navegador, "/carrito");
         Assert.Contains("Por ahora no estamos tomando pedidos", pagina);
-        Assert.DoesNotContain("Pagar con Mercado Pago", pagina);
+        Assert.DoesNotContain("Finalizar compra", pagina);
         Assert.DoesNotContain("Puesto en la plaza", pagina);
 
-        await ComprarAsync(navegador, retiroId: "1");
-        Assert.Equal(0, await PedidosAsync());
+        // Tampoco entrando directo a la dirección del paso siguiente.
+        var directo = await navegador.GetAsync("/finalizar-compra");
+        Assert.Equal("/carrito#entrega", directo.Headers.Location!.ToString());
     }
 
     [Fact]
@@ -43,11 +45,11 @@ public sealed class RetirosTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "Elegí dónde retirar")]
-    [InlineData("oculto", "Ese lugar ya no está disponible")]
-    [InlineData("9999", "Ese lugar ya no está disponible")]
-    [InlineData("abc", "Revisá este valor")]
-    public async Task Sin_un_lugar_valido_no_se_crea_el_pedido(string? elegido, string mensaje)
+    [InlineData(null)]
+    [InlineData("oculto")]
+    [InlineData("9999")]
+    [InlineData("abc")]
+    public async Task Sin_un_lugar_valido_no_se_crea_el_pedido(string? elegido)
     {
         await AgregarAsync("Estación", activo: true);
         await AgregarAsync("Plaza", activo: true);
@@ -56,7 +58,7 @@ public sealed class RetirosTests : IDisposable
 
         var respuesta = await ComprarAsync(navegador, elegido == "oculto" ? oculto.ToString() : elegido);
 
-        Assert.Contains(mensaje, WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync()));
+        Assert.Contains("Elegí cómo querés recibir tu compra", WebUtility.HtmlDecode(await respuesta.Content.ReadAsStringAsync()));
         Assert.Equal(0, await PedidosAsync());
     }
 
@@ -79,13 +81,24 @@ public sealed class RetirosTests : IDisposable
         var guardado = await PanelTests.EnviarAsync(panel, "/admin/retiro/2", "/admin/retiro/2", campos);
         Assert.Equal(HttpStatusCode.Redirect, guardado.StatusCode);
 
-        var pagina = await LeerAsync(await ConCarritoAsync(), "/finalizar-compra");
-        Assert.Contains("Plaza de prueba", pagina);
-        Assert.Contains("checked", pagina); // si hay uno solo, ya viene elegido
+        Assert.Contains("Plaza de prueba", await LeerAsync(await ConCarritoAsync(), "/carrito"));
 
         campos["Datos.Activo"] = "false";
         await PanelTests.EnviarAsync(panel, "/admin/retiro/2", "/admin/retiro/2", campos);
-        Assert.DoesNotContain("Plaza de prueba", await LeerAsync(await ConCarritoAsync(), "/finalizar-compra"));
+        Assert.DoesNotContain("Plaza de prueba", await LeerAsync(await ConCarritoAsync(), "/carrito"));
+    }
+
+    [Fact]
+    public async Task Un_lugar_que_se_oculta_durante_la_compra_vuelve_al_carrito()
+    {
+        var plaza = await AgregarAsync("Plaza", activo: true);
+        var navegador = await ConCarritoAsync();
+        await PanelTests.EnviarAsync(navegador, "/carrito", "/carrito?handler=Continuar", new() { ["entrega"] = $"retiro-{plaza}" });
+        Assert.Equal(HttpStatusCode.OK, (await navegador.GetAsync("/finalizar-compra")).StatusCode);
+
+        await _tienda.ConBaseAsync(db => db.PuntosRetiro.ExecuteUpdateAsync(s => s.SetProperty(p => p.Activo, false)));
+
+        Assert.Equal(HttpStatusCode.Redirect, (await navegador.GetAsync("/finalizar-compra")).StatusCode);
     }
 
     [Theory]
@@ -126,27 +139,10 @@ public sealed class RetirosTests : IDisposable
 
     private Task<int> PedidosAsync() => _tienda.ConBaseAsync(db => db.Pedidos.CountAsync());
 
-    private async Task<HttpClient> ConCarritoAsync()
-    {
-        var navegador = _tienda.Navegador();
-        const string producto = "/producto/vela-de-soja-vainilla";
-        await PanelTests.EnviarAsync(navegador, producto, producto, new() { ["cantidad"] = "1" });
-        return navegador;
-    }
+    private Task<HttpClient> ConCarritoAsync() => EnviosTests.ConCarritoAsync(_tienda);
 
-    // Mercado Pago no responde en estas pruebas: el pedido se guarda y queda cancelado.
-    private static async Task<HttpResponseMessage> ComprarAsync(HttpClient navegador, string? retiroId)
-    {
-        const string pagina = "/finalizar-compra";
-        var vistos = Regex.Match(await navegador.GetStringAsync(pagina), "name=\"CentavosVistos\" value=\"(\\d+)\"").Groups[1].Value;
-        var campos = new Dictionary<string, string>
-        {
-            ["CentavosVistos"] = vistos, ["Datos.Nombre"] = "Ana",
-            ["Datos.Email"] = "ana@example.com", ["Datos.Telefono"] = "1155550000"
-        };
-        if (retiroId is not null) campos["RetiroId"] = retiroId;
-        return await PanelTests.EnviarAsync(navegador, pagina, pagina, campos);
-    }
+    private static Task<HttpResponseMessage> ComprarAsync(HttpClient navegador, string? retiroId) =>
+        EnviosTests.ComprarAsync(navegador, retiroId is null ? null : $"retiro-{retiroId}", []);
 
     private static async Task<string> LeerAsync(HttpClient navegador, string ruta) =>
         WebUtility.HtmlDecode(await navegador.GetStringAsync(ruta));

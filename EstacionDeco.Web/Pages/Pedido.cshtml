@@ -7,8 +7,11 @@
     var (titulo, texto) = pedido.Estado switch
     {
         EstadoPedido.Pagado when pedido.EntregadoUtc is not null => ("¡Gracias por tu compra!", "Ya entregamos este pedido."),
+        EstadoPedido.Pagado when pedido.ListoUtc is not null && pedido.Envio is not null => ("¡Tu pedido está en camino!", "Ya lo despachamos por correo."),
         EstadoPedido.Pagado when pedido.ListoUtc is not null => ("¡Tu pedido está listo!", "Ya lo podés retirar."),
-        EstadoPedido.Pagado => ("¡Gracias por tu compra!", "Recibimos tu pago. Te vamos a contactar para coordinar la entrega."),        EstadoPedido.Rechazado => ("El pago no se pudo completar", "Tu carrito sigue guardado: podés volver a intentarlo con otro medio de pago."),
+        EstadoPedido.Pagado when pedido.Envio is not null => ("¡Gracias por tu compra!", "Recibimos tu pago. Ya estamos preparando tu envío."),
+        EstadoPedido.Pagado => ("¡Gracias por tu compra!", "Recibimos tu pago. Te vamos a contactar para coordinar la entrega."),
+        EstadoPedido.Rechazado => ("El pago no se pudo completar", "Tu carrito sigue guardado: podés volver a intentarlo con otro medio de pago."),
         EstadoPedido.Cancelado => ("Este pedido se canceló", "No se registró ningún pago."),
         EstadoPedido.Reembolsado => ("Este pedido se reembolsó", "Mercado Pago te devuelve el dinero por el mismo medio de pago."),
         EstadoPedido.EnDisputa => ("Este pago está en revisión", "Mercado Pago está analizando el reclamo."),
@@ -45,6 +48,15 @@
     </p>
 }
 
+@if (pedido.Envio is { } envio && pedido.Estado is EstadoPedido.Pagado or EstadoPedido.Pendiente)
+{
+    <h2 class="h4">@(envio.Tipo == TipoEntrega.Domicilio ? "Envío a domicilio" : "Retiro en sucursal")</h2>
+    <p class="text-break mb-4">
+        <partial name="_DireccionEnvio" model="envio" /><br />
+        <span class="text-secondary">Fecha estimada: @envio.Estimado.</span>
+    </p>
+}
+
 <h2 class="h4">Pedido n.º @pedido.Id</h2>
 <ul class="list-unstyled">
     @foreach (var item in pedido.Items)
@@ -54,6 +66,7 @@
             <span class="text-nowrap">@item.Subtotal.ToString("C")</span>
         </li>
     }
+    <partial name="_RenglonEnvio" model="pedido" />
 </ul>
 <p class="d-flex justify-content-between fs-4">
     <span>Total</span>

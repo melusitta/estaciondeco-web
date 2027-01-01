@@ -32,6 +32,18 @@ public class ProductoModel(TiendaContext db, ProductosAdminService productos, Fo
         [Required(ErrorMessage = "Elegí una categoría.")]
         public int? CategoriaId { get; set; }
 
+        [Range(1, 25000, ErrorMessage = "El peso va de 1 a 25000 gramos.")]
+        public int? PesoGramos { get; set; }
+
+        [Range(1, 150, ErrorMessage = "El largo va de 1 a 150 cm.")]
+        public int? LargoCm { get; set; }
+
+        [Range(1, 150, ErrorMessage = "El ancho va de 1 a 150 cm.")]
+        public int? AnchoCm { get; set; }
+
+        [Range(1, 150, ErrorMessage = "El alto va de 1 a 150 cm.")]
+        public int? AltoCm { get; set; }
+
         public bool Activo { get; set; } = true;
         public bool Destacado { get; set; }
     }
@@ -65,6 +77,10 @@ public class ProductoModel(TiendaContext db, ProductosAdminService productos, Fo
             Precio = Precio.Escribir(producto.Precio),
             Stock = producto.Stock,
             CategoriaId = producto.CategoriaId,
+            PesoGramos = producto.PesoGramos,
+            LargoCm = producto.LargoCm,
+            AnchoCm = producto.AnchoCm,
+            AltoCm = producto.AltoCm,
             Activo = producto.Activo,
             Destacado = producto.Destacado
         };
@@ -83,6 +99,14 @@ public class ProductoModel(TiendaContext db, ProductosAdminService productos, Fo
         {
             ModelState.AddModelError("Datos.CategoriaId", "Esa categoría ya no existe.");
         }
+
+        // Las cuatro medidas van juntas: con una sola no se puede cotizar.
+        int?[] medidas = [Datos.PesoGramos, Datos.LargoCm, Datos.AnchoCm, Datos.AltoCm];
+        var cargadas = medidas.Count(m => m is not null);
+        if (cargadas is > 0 and < 4)
+        {
+            ModelState.AddModelError("Datos.PesoGramos", "Completá el peso y las tres medidas, o dejá los cuatro vacíos.");
+        }
         if (!ModelState.IsValid) return MostrarErrores();
 
         string? imagenNueva = null;
@@ -100,7 +124,8 @@ public class ProductoModel(TiendaContext db, ProductosAdminService productos, Fo
         }
 
         var datos = new DatosProducto(Datos.Nombre.Trim(), Datos.Descripcion.Trim(), precio,
-            Datos.Stock!.Value, Datos.CategoriaId!.Value, Datos.Activo, Datos.Destacado);
+            Datos.Stock!.Value, Datos.CategoriaId!.Value, Datos.Activo, Datos.Destacado,
+            cargadas == 4 ? new Medidas(medidas[0]!.Value, medidas[1]!.Value, medidas[2]!.Value, medidas[3]!.Value) : null);
 
         var guardado = false;
         try

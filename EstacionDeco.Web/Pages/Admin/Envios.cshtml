@@ -1,0 +1,55 @@
+@page "/admin/envios"
+@model EnviosModel
+@{
+    ViewData["Title"] = "Envíos";
+}
+
+<div class="formulario">
+    <h1 class="mb-3">Envíos</h1>
+
+    @if (Model.Cotizador.EsDePrueba)
+    {
+        <div class="alert alert-warning">
+            Los precios, las fechas y las sucursales del correo son de prueba. Los reales aparecen cuando estén las claves de Correo Argentino.
+        </div>
+    }
+    else if (!Model.Cotizador.Disponible)
+    {
+        <div class="alert alert-warning">
+            Los envíos por correo están apagados porque faltan las claves de Correo Argentino. La tienda solo ofrece el retiro en persona.
+        </div>
+    }
+
+    <h2 class="h4 mt-4">Envío gratis</h2>
+    <p>
+        Cuando la compra llega a este monto, el envío clásico es gratis para quien compra y <strong>lo pagan ustedes</strong>.
+        El envío expreso se cobra siempre.
+    </p>
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label" asp-for="GratisDesde">Gratis desde</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input class="form-control" asp-for="GratisDesde" inputmode="decimal" placeholder="Vacío: no se ofrece" />
+            </div>
+            <span asp-validation-for="GratisDesde" class="sin-stock"></span>
+        </div>
+        <button class="btn btn-acento" type="submit">Guardar</button>
+    </form>
+
+    <h2 class="h4 mt-5">Productos sin peso o medidas</h2>
+    @if (Model.SinMedidas.Count == 0)
+    {
+        <p>Todos los productos visibles tienen sus medidas.</p>
+    }
+    else
+    {
+        <p>Si un carrito tiene alguno de estos, no se puede enviar por correo.</p>
+        <ul class="list-unstyled">
+            @foreach (var producto in Model.SinMedidas)
+            {
+                <li class="border-bottom py-3"><a asp-page="/Admin/Producto" asp-route-id="@producto.Id">@producto.Nombre</a></li>
+            }
+        </ul>
+    }
+</div>

@@ -65,6 +65,33 @@
             <span asp-validation-for="Datos.CategoriaId" class="sin-stock"></span>
         </div>
 
+        <fieldset class="mb-4">
+            <legend class="h5">Para el envío</legend>
+            <p class="form-text mt-0">Pesalo y medilo ya embalado, en números enteros. Si lo dejás vacío, solo se puede retirar en persona.</p>
+            <div class="row">
+                <div class="col-6 col-sm-3 mb-3">
+                    <label class="form-label" asp-for="Datos.PesoGramos">Peso (gramos)</label>
+                    <input class="form-control" asp-for="Datos.PesoGramos" type="number" min="1" max="25000" />
+                </div>
+                <div class="col-6 col-sm-3 mb-3">
+                    <label class="form-label" asp-for="Datos.LargoCm">Largo (cm)</label>
+                    <input class="form-control" asp-for="Datos.LargoCm" type="number" min="1" max="150" />
+                </div>
+                <div class="col-6 col-sm-3 mb-3">
+                    <label class="form-label" asp-for="Datos.AnchoCm">Ancho (cm)</label>
+                    <input class="form-control" asp-for="Datos.AnchoCm" type="number" min="1" max="150" />
+                </div>
+                <div class="col-6 col-sm-3 mb-3">
+                    <label class="form-label" asp-for="Datos.AltoCm">Alto (cm)</label>
+                    <input class="form-control" asp-for="Datos.AltoCm" type="number" min="1" max="150" />
+                </div>
+            </div>
+            <span asp-validation-for="Datos.PesoGramos" class="sin-stock d-block"></span>
+            <span asp-validation-for="Datos.LargoCm" class="sin-stock d-block"></span>
+            <span asp-validation-for="Datos.AnchoCm" class="sin-stock d-block"></span>
+            <span asp-validation-for="Datos.AltoCm" class="sin-stock d-block"></span>
+        </fieldset>
+
         <div class="form-check mb-2">
             <input class="form-check-input" asp-for="Datos.Activo" />
             <label class="form-check-label" asp-for="Datos.Activo">Visible en la tienda</label>

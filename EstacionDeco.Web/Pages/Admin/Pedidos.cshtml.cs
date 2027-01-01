@@ -38,7 +38,7 @@ public class PedidosModel(TiendaContext db) : PageModel
         if (Filtros.All(f => f.Valor != Filtro)) return NotFound();
         Pagina = Math.Clamp(Pagina, 1, 100_000);
 
-        var consulta = db.Pedidos.AsNoTracking().Include(p => p.Items).AsQueryable();
+        var consulta = db.Pedidos.AsNoTracking().Include(p => p.Items).Include(p => p.Envio).AsQueryable();
         if (Filtro == "entregar")
         {
             consulta = consulta.Where(p => p.Estado == EstadoPedido.Pagado && p.EntregadoUtc == null);

@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace EstacionDeco.Web.Panel;
 
 public record DatosProducto(
-    string Nombre, string Descripcion, decimal Precio, int Stock, int CategoriaId, bool Activo, bool Destacado);
+    string Nombre, string Descripcion, decimal Precio, int Stock, int CategoriaId, bool Activo, bool Destacado,
+    Medidas? Medidas = null);
 
 public enum ResultadoEdicion { Guardado, NoExiste, StockCambio }
 
@@ -25,7 +26,8 @@ public class ProductosAdminService(TiendaContext db)
             CategoriaId = datos.CategoriaId,
             Activo = datos.Activo,
             Destacado = datos.Destacado,
-            ImagenUrl = imagenUrl
+            ImagenUrl = imagenUrl,
+            Medidas = datos.Medidas
         };
         db.Productos.Add(producto);
         await db.SaveChangesAsync();
@@ -55,6 +57,7 @@ public class ProductosAdminService(TiendaContext db)
         producto.CategoriaId = datos.CategoriaId;
         producto.Activo = datos.Activo;
         producto.Destacado = datos.Destacado;
+        producto.Medidas = datos.Medidas;
 
         string? anterior = null;
         if (imagenNueva is not null)

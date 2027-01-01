@@ -15,12 +15,26 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230155624_Retiros";
+    public override string LastMigrationId => "20261230181825_Envios";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("EstacionDeco.Web.Models.AjustesEnvio", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<long?>("GratisDesde")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.ToTable("AjustesEnvio");
+            });
 
         modelBuilder.Entity("EstacionDeco.Web.Models.Categoria", b =>
             {
@@ -141,6 +155,93 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                 b.ToTable("Pedidos");
             });
 
+        modelBuilder.Entity("EstacionDeco.Web.Models.PedidoEnvio", b =>
+            {
+                b.Property<int>("PedidoId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AltoCm")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("AnchoCm")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Calle")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("CodigoPostal")
+                    .IsRequired()
+                    .HasMaxLength(4)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Costo")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Departamento")
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("EsDePrueba")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Estimado")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("LargoCm")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Localidad")
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Numero")
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("PesoGramos")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Piso")
+                    .HasMaxLength(3)
+                    .HasColumnType("TEXT");
+
+                b.Property<long>("Precio")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Provincia")
+                    .HasMaxLength(1)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Servicio")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SucursalCodigo")
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SucursalDireccion")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("SucursalNombre")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Tipo")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("PedidoId");
+
+                b.ToTable("PedidosEnvio");
+            });
+
         modelBuilder.Entity("EstacionDeco.Web.Models.PedidoItem", b =>
             {
                 b.Property<int>("Id")
@@ -182,6 +283,12 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("Activo")
                     .HasColumnType("INTEGER");
 
+                b.Property<int?>("AltoCm")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("AnchoCm")
+                    .HasColumnType("INTEGER");
+
                 b.Property<int>("CategoriaId")
                     .HasColumnType("INTEGER");
 
@@ -197,10 +304,16 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(300)
                     .HasColumnType("TEXT");
 
+                b.Property<int?>("LargoCm")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("Nombre")
                     .IsRequired()
                     .HasMaxLength(120)
                     .HasColumnType("TEXT");
+
+                b.Property<int?>("PesoGramos")
+                    .HasColumnType("INTEGER");
 
                 b.Property<long>("Precio")
                     .HasColumnType("INTEGER");
@@ -380,6 +493,15 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("EstacionDeco.Web.Models.PedidoEnvio", b =>
+            {
+                b.HasOne("EstacionDeco.Web.Models.Pedido", null)
+                    .WithOne("Envio")
+                    .HasForeignKey("EstacionDeco.Web.Models.PedidoEnvio", "PedidoId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("EstacionDeco.Web.Models.PedidoItem", b =>
             {
                 b.HasOne("EstacionDeco.Web.Models.Pedido", null)
@@ -442,6 +564,8 @@ partial class TiendaContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("EstacionDeco.Web.Models.Pedido", b =>
             {
+                b.Navigation("Envio");
+
                 b.Navigation("Items");
             });
 #pragma warning restore 612, 618

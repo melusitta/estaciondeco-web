@@ -55,5 +55,5 @@ public class PedidoModel(
     }
 
     private Task<Pedido?> BuscarAsync(string codigo) =>
-        db.Pedidos.AsNoTracking().Include(p => p.Items).FirstOrDefaultAsync(p => p.Codigo == codigo);
+        db.Pedidos.AsNoTracking().Include(p => p.Items).Include(p => p.Envio).FirstOrDefaultAsync(p => p.Codigo == codigo);
 }

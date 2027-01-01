@@ -11,8 +11,14 @@ public class PedidoService(TiendaContext db, MercadoPagoClient mercadoPago, ILog
 {
     // Guarda el pedido como Pendiente y pide a Mercado Pago el enlace para pagarlo.
     public async Task<Pedido> CrearAsync(
-        DetalleCarrito carrito, string nombre, string email, string telefono, PuntoRetiro retiro)
+        DetalleCarrito carrito, string nombre, string email, string telefono,
+        PuntoRetiro? retiro, PedidoEnvio? envio = null)
     {
+        if (retiro is null == envio is null)
+        {
+            throw new ArgumentException("El pedido necesita un lugar de retiro o un envío, y no los dos.");
+        }
+
         var pedido = new Pedido
         {
             Codigo = Guid.NewGuid().ToString("N"),
@@ -20,10 +26,11 @@ public class PedidoService(TiendaContext db, MercadoPagoClient mercadoPago, ILog
             Nombre = nombre,
             Email = email,
             Telefono = telefono,
-            RetiroNombre = retiro.Nombre,
-            RetiroDireccion = retiro.Direccion,
-            RetiroHorario = retiro.Horario,
-            Total = carrito.Total,
+            RetiroNombre = retiro?.Nombre,
+            RetiroDireccion = retiro?.Direccion,
+            RetiroHorario = retiro?.Horario,
+            Envio = envio,
+            Total = carrito.Total + (envio?.Precio ?? 0m),
             Items = carrito.Lineas.Select(l => new PedidoItem
             {
                 ProductoId = l.Producto.Id,

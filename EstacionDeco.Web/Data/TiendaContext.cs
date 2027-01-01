@@ -14,6 +14,8 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : IdentityUs
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<Pedido> Pedidos => Set<Pedido>();
     public DbSet<PuntoRetiro> PuntosRetiro => Set<PuntoRetiro>();
+    public DbSet<PedidoEnvio> PedidosEnvio => Set<PedidoEnvio>();
+    public DbSet<AjustesEnvio> AjustesEnvio => Set<AjustesEnvio>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
     {
@@ -22,6 +24,7 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : IdentityUs
 
         // El estado se guarda como texto ("Pagado"), más fácil de leer que un número.
         configuracion.Properties<EstadoPedido>().HaveConversion<string>().HaveMaxLength(20);
+        configuracion.Properties<TipoEntrega>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,6 +38,12 @@ public class TiendaContext(DbContextOptions<TiendaContext> options) : IdentityUs
         // Un código por pedido, y una orden de Mercado Pago no puede pagar dos pedidos.
         modelBuilder.Entity<Pedido>().HasIndex(p => p.Codigo).IsUnique();
         modelBuilder.Entity<Pedido>().HasIndex(p => p.OrdenMercadoPagoId).IsUnique();
+
+        // Cada pedido tiene un envío como mucho.
+        modelBuilder.Entity<Pedido>()
+            .HasOne(p => p.Envio)
+            .WithOne()
+            .HasForeignKey<PedidoEnvio>(e => e.PedidoId);
 
         // No permite borrar una categoría que todavía tiene productos.
         modelBuilder.Entity<Producto>()

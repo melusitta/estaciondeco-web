@@ -1,0 +1,12 @@
+@using EstacionDeco.Web.Envios
+@model PedidoEnvio
+@if (Model.Tipo == TipoEntrega.Domicilio)
+{
+    <text>@Model.Calle @Model.Numero@(Model.Piso is null ? "" : $", piso {Model.Piso}")@(Model.Departamento is null ? "" : $", depto. {Model.Departamento}")<br />
+    @Model.Localidad, @Provincias.Nombre(Model.Provincia) (CP @Model.CodigoPostal)</text>
+}
+else
+{
+    <text>@Model.SucursalNombre<br />
+    @Model.SucursalDireccion</text>
+}

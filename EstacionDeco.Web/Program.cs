@@ -1,5 +1,6 @@
 using EstacionDeco.Web.Carrito;
 using EstacionDeco.Web.Data;
+using EstacionDeco.Web.Envios;
 using EstacionDeco.Web.Pagos;
 using EstacionDeco.Web.Panel;
 using Microsoft.AspNetCore.Identity;
@@ -38,6 +39,11 @@ builder.Services.AddDbContext<TiendaContext>(opciones =>
 // Carrito: se crea uno por cada pedido del navegador ("Scoped").
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CarritoService>();
+
+// Entregas: los precios de prueba existen solo en desarrollo. Publicada, la tienda no los usa nunca.
+if (builder.Environment.IsDevelopment()) builder.Services.AddSingleton<ICotizador, CotizadorDePrueba>();
+else builder.Services.AddSingleton<ICotizador, SinCotizador>();
+builder.Services.AddScoped<EntregaService>();
 
 // Pagos: las claves llegan desde user-secrets, en la sección "MercadoPago".
 builder.Services.Configure<MercadoPagoOpciones>(builder.Configuration.GetSection("MercadoPago"));

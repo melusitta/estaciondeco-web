@@ -63,7 +63,10 @@ public class Pedido
     [MaxLength(200)]
     public string? RetiroHorario { get; set; }
 
-    // Está preparado y esperando que lo retiren.
+    // Solo si va por correo.
+    public PedidoEnvio? Envio { get; set; }
+
+    // Está preparado y esperando que lo retiren. Si va por correo, ya se despachó.
     public DateTime? ListoUtc { get; set; }
 
     public DateTime? EntregadoUtc { get; set; }

@@ -83,6 +83,27 @@ public sealed class PedidoServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task El_envio_se_cobra_como_un_renglon_mas_y_los_renglones_suman_el_total()
+    {
+        var producto = await _db.Productos.AsNoTracking().SingleAsync();
+        await _servicio.CrearAsync(new DetalleCarrito([new LineaCarrito(producto, 2)], []), "Ana", "ana@example.com", "1155550000",
+            retiro: null, new PedidoEnvio { Servicio = "Clásico", Precio = 9300.25m, Estimado = "pronto", CodigoPostal = "5000" });
+
+        using var enviado = JsonDocument.Parse(_mp.UltimoCuerpo!);
+        var raiz = enviado.RootElement;
+        var suma = raiz.GetProperty("items").EnumerateArray().Sum(i => i.GetProperty("quantity").GetInt32()
+            * decimal.Parse(i.GetProperty("unit_price").GetString()!, CultureInfo.InvariantCulture));
+        Assert.Equal("34301.25", raiz.GetProperty("total_amount").GetString());
+        Assert.Equal(34301.25m, suma);
+        Assert.Equal("Envío: Clásico", raiz.GetProperty("items")[1].GetProperty("title").GetString());
+
+        // Pagar solo los productos no alcanza.
+        _mp.Responder("processed", "accredited", "25001.00");
+        await ActualizarAsync();
+        Assert.Equal(EstadoPedido.Pendiente, (await LeerAsync()).Estado);
+    }
+
+    [Fact]
     public async Task Si_Mercado_Pago_falla_al_crear_el_pedido_queda_cancelado()
     {
         _mp.Codigo = HttpStatusCode.InternalServerError;

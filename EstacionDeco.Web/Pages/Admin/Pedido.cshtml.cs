@@ -15,7 +15,7 @@ public class PedidoModel(TiendaContext db, PedidoService pedidos, ILogger<Pedido
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var pedido = await db.Pedidos.AsNoTracking().Include(p => p.Items).FirstOrDefaultAsync(p => p.Id == id);
+        var pedido = await db.Pedidos.AsNoTracking().Include(p => p.Items).Include(p => p.Envio).FirstOrDefaultAsync(p => p.Id == id);
         if (pedido is null) return NotFound();
 
         Pedido = pedido;
@@ -44,7 +44,7 @@ public class PedidoModel(TiendaContext db, PedidoService pedidos, ILogger<Pedido
 
         return cambios == 0
             ? Volver(id, "Solo se puede preparar un pedido pagado y sin entregar.", ok: false)
-            : Volver(id, listo ? "Marcado como listo. Acordate de avisarle a quien compró." : "Marcado como no listo.");
+            : Volver(id, listo ? "Listo. Acordate de avisarle a quien compró." : "Se deshizo el cambio.");
     }
 
     public async Task<IActionResult> OnPostRevisadoAsync(int id)

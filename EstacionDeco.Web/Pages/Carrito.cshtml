@@ -1,7 +1,13 @@
 @page "/carrito"
+@using EstacionDeco.Web.Envios
 @model CarritoModel
 @{
     ViewData["Title"] = "Carrito";
+    var entregas = Model.Entregas;
+    ViewData["Productos"] = Model.Detalle.Total;
+    ViewData["ElegidaId"] = entregas.Elegida?.Id;
+    var domicilio = entregas.Opciones.Where(o => o.Tipo == TipoEntrega.Domicilio).ToList();
+    var retirar = entregas.Opciones.Where(o => o.Tipo != TipoEntrega.Domicilio).ToList();
 }
 
 <h1 class="mb-3">Carrito</h1>
@@ -54,18 +60,126 @@ else
         }
     </ul>
 
-    <p class="d-flex justify-content-between fs-4 my-4">
-        <span>Total</span>
-        <strong id="total">@Model.Detalle.Total.ToString("C")</strong>
-    </p>
-
-    <div class="d-flex flex-wrap justify-content-between gap-2">
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-acento" asp-page="/FinalizarCompra">Finalizar compra</a>
-            <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+    @if (Model.FaltaParaGratis is { } falta)
+    {
+        var avance = (int)Math.Min(100m, Model.Detalle.Total * 100m / entregas.GratisDesde!.Value);
+        <div class="mt-4">
+            <p class="mb-2" id="texto-gratis">
+                @(falta == 0 ? "¡Tenés envío gratis por Correo Argentino Clásico!" : $"Te faltan {falta.ToString("C")} para el envío gratis.")
+            </p>
+            <div class="progress" role="progressbar" aria-labelledby="texto-gratis"
+                 aria-valuenow="@avance" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: @avance%"></div>
+            </div>
         </div>
-        <form method="post" asp-page-handler="Vaciar">
-            <button class="btn btn-link" type="submit">Vaciar carrito</button>
-        </form>
-    </div>
+    }
+
+    <section class="mt-5" id="entrega">
+        <h2 class="h4 mb-3">Cómo lo recibís</h2>
+
+        @if (Model.ErrorEntrega is not null)
+        {
+            <div class="alert alert-warning" role="alert">@Model.ErrorEntrega</div>
+        }
+        @if (entregas.Aviso is not null)
+        {
+            <div class="alert alert-light border" role="status">@entregas.Aviso</div>
+        }
+
+        @if (entregas.SePuedeEnviar)
+        {
+            <form method="post" asp-page-handler="CodigoPostal" class="codigo-postal mb-4">
+                <label class="form-label" for="codigoPostal">Código postal, para calcular el envío</label>
+                <div class="input-group">
+                    <input class="form-control" id="codigoPostal" name="codigoPostal" value="@entregas.CodigoPostal"
+                           maxlength="8" autocomplete="postal-code" placeholder="Por ejemplo, 5000" required />
+                    <button class="btn btn-outline-secondary" type="submit">Calcular</button>
+                </div>
+                <a class="small" href="https://www.correoargentino.com.ar/formularios/cpa" target="_blank" rel="noopener">No sé mi código postal</a>
+            </form>
+        }
+
+        @if (!entregas.SePuedeComprar)
+        {
+            <p class="alert alert-warning">Por ahora no estamos tomando pedidos. Tu carrito queda guardado.</p>
+            <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Continuar" id="opciones-entrega">
+                @if (domicilio.Count > 0)
+                {
+                    <fieldset class="mb-4">
+                        <legend class="h6">Envío a domicilio</legend>
+                        @foreach (var opcion in domicilio)
+                        {
+                            <partial name="_OpcionEntrega" model="opcion" />
+                        }
+                    </fieldset>
+                }
+                @if (retirar.Count > 0)
+                {
+                    <fieldset class="mb-4">
+                        <legend class="h6">Retirar por</legend>
+                        @foreach (var opcion in retirar)
+                        {
+                            <partial name="_OpcionEntrega" model="opcion" />
+                            @if (opcion.Tipo == TipoEntrega.Sucursal)
+                            {
+                                <details class="direcciones border-bottom">
+                                    <summary>Ver direcciones</summary>
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var sucursal in entregas.Sucursales)
+                                        {
+                                            <li class="py-2">
+                                                <strong>@sucursal.Nombre</strong><br />
+                                                @sucursal.Direccion<br />
+                                                <span class="text-secondary">@sucursal.Horario</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                </details>
+                            }
+                        }
+                    </fieldset>
+                }
+                @if (domicilio.Count > 0)
+                {
+                    <p class="small text-secondary">
+                        Las fechas son estimadas: una vez despachado, depende del correo.
+                        @if (entregas.EsDePrueba)
+                        {
+                            <strong>Los precios, fechas y sucursales del correo son de prueba.</strong>
+                        }
+                    </p>
+                }
+
+                <p class="d-flex justify-content-between mb-1">
+                    <span>Productos</span>
+                    <span>@Model.Detalle.Total.ToString("C")</span>
+                </p>
+                <p class="d-flex justify-content-between mb-1">
+                    <span>Entrega</span>
+                    <span id="precio-envio">@(entregas.Elegida is null ? "Elegila para ver el total" : entregas.Elegida.Precio == 0 ? "Gratis" : entregas.Elegida.Precio.ToString("C"))</span>
+                </p>
+                <p class="d-flex justify-content-between fs-4 mb-4">
+                    <span>Total</span>
+                    <strong id="total" aria-live="polite">@Model.Total.ToString("C")</strong>
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-acento" type="submit">Finalizar compra</button>
+                    <a class="btn btn-outline-secondary" asp-page="/Catalogo" asp-route-slug="">Seguir comprando</a>
+                </div>
+            </form>
+        }
+    </section>
+
+    <form method="post" asp-page-handler="Vaciar" class="mt-3">
+        <button class="btn btn-link px-0" type="submit">Vaciar carrito</button>
+    </form>
+}
+
+@section Scripts {
+    <script src="~/js/entrega.js" asp-append-version="true"></script>
 }

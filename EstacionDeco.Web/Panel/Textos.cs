@@ -60,6 +60,9 @@ public static class Hora
 {
     private static readonly TimeZoneInfo Zona = TimeZoneInfo.FindSystemTimeZoneById("America/Argentina/Buenos_Aires");
 
+    // Qué día es en Argentina, aunque el servidor esté en otro país.
+    public static DateOnly Hoy() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Zona));
+
     // La base guarda la hora universal (UTC); en pantalla va la de Argentina.
     public static string Argentina(DateTime utc) =>
         TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zona)

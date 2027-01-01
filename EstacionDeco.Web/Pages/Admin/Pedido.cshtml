@@ -33,6 +33,7 @@
                     <span class="text-nowrap">@item.Subtotal.ToString("C")</span>
                 </li>
             }
+            <partial name="_RenglonEnvio" model="pedido" />
         </ul>
         <p class="d-flex justify-content-between fs-4"><span>Total</span><strong>@pedido.Total.ToString("C")</strong></p>
 
@@ -53,7 +54,23 @@
         </p>
 
         <h2 class="h4 mt-4">Entrega</h2>
-        @if (pedido.RetiroNombre is not null)
+        @if (pedido.Envio is { } envio)
+        {
+            <p class="text-break">
+                <strong>@envio.Servicio</strong> @(envio.Tipo == TipoEntrega.Domicilio ? "(a domicilio)" : "")<br />
+                <partial name="_DireccionEnvio" model="envio" /><br />
+                Fecha estimada: @envio.Estimado
+            </p>
+            <p>
+                Paquete: @envio.PesoGramos g, @envio.LargoCm × @envio.AnchoCm × @envio.AltoCm cm<br />
+                Precio del correo: @envio.Costo.ToString("C")@(envio.Precio < envio.Costo ? " (lo paga la tienda)" : "")
+                @if (envio.EsDePrueba)
+                {
+                    <strong class="d-block">El precio es de prueba.</strong>
+                }
+            </p>
+        }
+        else if (pedido.RetiroNombre is not null)
         {
             <p class="text-break">
                 <strong>@pedido.RetiroNombre</strong><br />
@@ -76,17 +93,17 @@
         {
             @if (pedido.ListoUtc is { } listo)
             {
-                <p>Listo para retirar desde el @Hora.Argentina(listo).</p>
+                <p>@(pedido.Envio is null ? "Listo para retirar desde" : "Despachado") el @Hora.Argentina(listo).</p>
             }
             <div class="d-flex flex-wrap gap-2">
                 <form method="post" asp-page-handler="Listo">
                     @if (pedido.ListoUtc is null)
                     {
-                        <button class="btn btn-acento" name="listo" value="true">Marcar como listo para retirar</button>
+                        <button class="btn btn-acento" name="listo" value="true">@(pedido.Envio is null ? "Marcar como listo para retirar" : "Marcar como despachado")</button>
                     }
                     else
                     {
-                        <button class="btn btn-outline-secondary" name="listo" value="false">Todavía no está listo</button>
+                        <button class="btn btn-outline-secondary" name="listo" value="false">@(pedido.Envio is null ? "Todavía no está listo" : "Todavía no se despachó")</button>
                     }
                 </form>
                 <form method="post" asp-page-handler="Entrega">

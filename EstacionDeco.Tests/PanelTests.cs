@@ -2,9 +2,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
 using EstacionDeco.Web.Data;
+using EstacionDeco.Web.Envios;
 using EstacionDeco.Web.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -21,8 +23,12 @@ public sealed class TiendaDePrueba : WebApplicationFactory<Program>
 
     private readonly string _carpeta = Directory.CreateTempSubdirectory("estaciondeco-").FullName;
 
+    // Para simular un correo distinto del cotizador de prueba.
+    public ICotizador? Cotizador { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        if (Cotizador is not null) builder.ConfigureTestServices(s => s.AddSingleton(Cotizador));
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Tienda", $"Data Source={Path.Combine(_carpeta, "prueba.db")}");
         builder.UseSetting("Fotos:Carpeta", Path.Combine(_carpeta, "fotos"));
@@ -71,7 +77,7 @@ public sealed class PanelTests : IDisposable
             .Select(r => Regex.Replace(r, @"\{[^}]+\}", "1"))
             .Distinct()
             .ToList();
-        Assert.True(rutas.Count >= 7, string.Join(", ", rutas));
+        Assert.True(rutas.Count >= 10, string.Join(", ", rutas));
 
         foreach (var ruta in rutas)
         {

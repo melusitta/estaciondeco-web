@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EstacionDeco.Web.Models;
+
+public record Medidas(int PesoGramos, int LargoCm, int AnchoCm, int AltoCm);
 
 public class Producto
 {
@@ -30,6 +33,22 @@ public class Producto
 
     // true = aparece en la página de inicio.
     public bool Destacado { get; set; }
+
+    // Con el producto ya embalado. Sin estos datos no se puede cotizar el envío.
+    public int? PesoGramos { get; set; }
+    public int? LargoCm { get; set; }
+    public int? AnchoCm { get; set; }
+    public int? AltoCm { get; set; }
+
+    // Las cuatro juntas, o null si falta alguna.
+    [NotMapped]
+    public Medidas? Medidas
+    {
+        get => PesoGramos is { } peso && LargoCm is { } largo && AnchoCm is { } ancho && AltoCm is { } alto
+            ? new Medidas(peso, largo, ancho, alto)
+            : null;
+        set => (PesoGramos, LargoCm, AnchoCm, AltoCm) = (value?.PesoGramos, value?.LargoCm, value?.AnchoCm, value?.AltoCm);
+    }
 
     // Clave foránea: a qué categoría pertenece.
     public int CategoriaId { get; set; }
